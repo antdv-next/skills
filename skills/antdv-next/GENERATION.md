@@ -1,8 +1,8 @@
 # Generation Info
 
 - Source: `repos/antdv-next`
-- Git SHA: `ce7e3b9818adfbcbb8d037a60ab6b1a8c58e0142`
-- Generated: 2026-11-24
+- Git SHA: `95c9391b15b399b834a670e3e91325fe48aa6350`
+- Generated: 2026-12-06
 - Language: en-US
 - Source Pages Root: `docs/src/pages`
 - Token Metadata Source: upstream TypeScript declarations parsed locally in this repository

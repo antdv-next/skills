@@ -99,7 +99,7 @@ Extends [File](https://developer.mozilla.org/en-US/docs/Web/API/File).
 | lastModifiedDate | A Date object indicating the date and time at which the file was last modified | date | - | - |
 
 ### UploadFile 
-Extends [File](https://developer.mozilla.org/en-US/docs/Web/API/File) with additional props.
+An `UploadFile` represents an item in the upload list. Its optional `originFileObj` property holds the associated [File](https://developer.mozilla.org/en-US/docs/Web/API/File) object.
 
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |

@@ -24,6 +24,7 @@ The API is aligned with `Upload` in Antdv Next: `fileList` (`v-model:fileList`),
 | Validate before upload | demo/before-upload.md |
 | Confirm before remove | demo/before-remove.md |
 | Custom trigger area and columns | demo/custom.md |
+| Choose a source and filter files | demo/source.md |
 | File list | demo/text.md |
 
 ## API
@@ -34,7 +35,7 @@ The API is aligned with `Upload` in Antdv Next: `fileList` (`v-model:fileList`),
 | --- | --- | --- | --- |
 | fileList | File list (controlled), supports `v-model:fileList` | [UploadFile](#uploadfile)`[]` | - |
 | defaultFileList | Default file list (uncontrolled) | [UploadFile](#uploadfile)`[]` | - |
-| accept | File types that can be accepted, same as the native `accept` | `string` | - |
+| accept | File types that can be accepted, same as the native `accept`; an object adds a `filter` function for the picked files, see [AcceptConfig](#acceptconfig) | `string \| `[AcceptConfig](#acceptconfig) | - |
 | multiple | Whether multiple files can be selected | `boolean` | `false` |
 | maxCount | Limit the number of uploaded files; the upload button is hidden once reached. When it is `1`, a new file replaces the current one | `number` | - |
 | maxSize | Size limit of a single file (bytes); files exceeding it are not added to the list and trigger `exceed` | `number` | - |
@@ -49,8 +50,10 @@ The API is aligned with `Upload` in Antdv Next: `fileList` (`v-model:fileList`),
 | beforeUpload | Hook before uploading. When it returns `false` (or a rejected Promise) the file is added to the list but not uploaded; when it returns `Upload.LIST_IGNORE` the file is not added to the list; when it resolves a `File` / `Blob`, that object is uploaded | `(file: UploadRawFile, fileList: UploadRawFile[]) => boolean \| string \| Blob \| void \| Promise<...>` | - |
 | beforeRemove | Hook before removing a file; the file is not removed when it returns `false` (or a Promise that resolves `false` / rejects) | `(file: UploadFile) => boolean \| void \| Promise<boolean \| void>` | - |
 | listType | Display style of the list | `'picture-card' \| 'text'` | `'picture-card'` |
-| showUploadList | Whether to show the file list; an object controls `showPreviewIcon` (tap to preview) and `showRemoveIcon` (remove badge) individually | `boolean \| { showPreviewIcon?: boolean, showRemoveIcon?: boolean }` | `true` |
+| showUploadList | Whether to show the file list; an object configures it in detail, see [showUploadList](#showuploadlist) | `boolean \| `[ShowUploadList](#showuploadlist) | `true` |
 | capture | Open the camera directly, same as the native `capture` | `boolean \| 'user' \| 'environment'` | - |
+| openFileDialogOnClick | Whether tapping the upload button opens the file chooser; set `false` to call `chooseFile()` yourself (e.g. after an action sheet) | `boolean` | `true` |
+| locale | Texts of this instance, merged over the locale of `ConfigProvider` | `{ upload?, uploading?, uploadError?, removeFile?, previewFile? }` (all `string`) | - |
 | previewFile | Customize how the thumbnail is generated | `(file: File \| Blob) => Promise<string>` | - |
 | isImageUrl | Customize whether a file is shown as an image thumbnail | `(file: UploadFile) => boolean` | - |
 | iconRender | Custom icon for non-image files; the same-named slot takes precedence | `(file: UploadFile, listType?: UploadListType) => VueNode` | - |
@@ -76,6 +79,8 @@ The API is aligned with `Upload` in Antdv Next: `fileList` (`v-model:fileList`),
 | default | Custom content of the upload button | - |
 | itemRender | Custom list item | `{ file: UploadFile, index: number, fileList: UploadFile[], actions: { preview, remove, retry } }` |
 | iconRender | Custom icon for non-image files | `{ file: UploadFile, listType: UploadListType }` |
+| removeIcon | Custom icon of the remove badge, takes precedence over `showUploadList.removeIcon` | `{ file: UploadFile }` |
+| extra | Extra content after the file name of the `text` list, takes precedence over `showUploadList.extra` | `{ file: UploadFile }` |
 
 ### Methods
 
@@ -84,6 +89,23 @@ The API is aligned with `Upload` in Antdv Next: `fileList` (`v-model:fileList`),
 | chooseFile | Open the file chooser | `() => void` |
 | upload | Upload a file in the list again | `(file: UploadFile) => void` |
 | abort | Abort the upload request of a file (or of all files) | `(file?: UploadFile) => void` |
+| nativeElement | The root DOM element | `HTMLDivElement \| null` |
+
+### showUploadList
+
+| Parameter | Description | Type | Default |
+| --- | --- | --- | --- |
+| showPreviewIcon | Whether tapping an uploaded image opens the built-in preview; a function decides per file | `boolean \| ((file: UploadFile) => boolean)` | `true` |
+| showRemoveIcon | Whether to show the remove badge; a function decides per file | `boolean \| ((file: UploadFile) => boolean)` | `true` |
+| removeIcon | Custom icon of the remove badge; the same-named slot takes precedence | `VueNode \| ((file: UploadFile) => VueNode)` | - |
+| extra | Extra information after the file name (such as the file size), `text` list only; while uploading / failed the progress and error text are shown instead; the same-named slot takes precedence | `VueNode \| ((file: UploadFile) => VueNode)` | - |
+
+### AcceptConfig
+
+| Parameter | Description | Type | Default |
+| --- | --- | --- | --- |
+| format | Accepted file types, same as the native `accept` | `string` | - |
+| filter | File filter rule. `'native'` relies on the browser only; files for which the function returns `false` are dropped silently (no event), useful in WebViews that ignore the native `accept` | `'native' \| ((file: UploadRawFile) => boolean)` | - |
 
 ### UploadFile
 
@@ -98,6 +120,7 @@ The API is aligned with `Upload` in Antdv Next: `fileList` (`v-model:fileList`),
 | originFileObj | The original `File` object | `UploadRawFile` |
 | response | Server response | `any` |
 | error | Error information of a failed upload | `any` |
+| xhr | The `XMLHttpRequest` of the upload (set by the default request on success) | `XMLHttpRequest` |
 | size / type / lastModified | Same as the corresponding properties of `File` | - |
 
 ### RequestOptions
@@ -135,11 +158,15 @@ Customize through `theme.components.Upload` of `ConfigProvider`, or by overridin
 
 ## Differences from PC
 
-- `listType` defaults to `picture-card` (`text` on PC) and only supports `picture-card` and `text`; the number of grid columns is set with `columns`.
+- `listType` defaults to `picture-card` (`text` on PC) and only supports `picture-card` and `text` (no `picture` / `picture-circle`); the number of grid columns is set with `columns`.
 - Removal is intercepted with the `beforeRemove` prop (the return value of `onRemove` on PC), and the `remove` event only notifies after the removal; `preview` is an event.
 - When neither `action` nor `customRequest` is set, no request is sent and files are added to the list directly with status `done`, which makes it easy to submit them together with a form.
 - The upload button is hidden once `maxCount` is reached; adds the `maxSize` prop and the `exceed` event.
-- Tap a failed file to retry; tapping an uploaded image opens the built-in [ImagePreview](../image-preview/docs.md) (can be turned off with the `preview` prop).
-- `itemRender` is only available as a slot, with params `{ file, index, fileList, actions }` (no `originNode`).
-- Adds `capture` (same name as on PC) and the `chooseFile` / `upload` / `abort` methods.
-- Drag-and-drop upload (`Upload.Dragger`), `directory`, `pastable`, `openFileDialogOnClick`, `progress`, the `picture` / `picture-circle` lists, download related configs and the object form of `accept` are not supported.
+- There are no hover action icons: tapping an uploaded image opens the built-in [ImagePreview](../image-preview/docs.md) (turned off with the `preview` prop or `showPreviewIcon`), tapping a failed file retries, the badge removes. Therefore `showDownloadIcon` / `downloadIcon` / `previewIcon` and the `download` event are not supported; `showUploadList.extra` only applies to the `text` list.
+- The progress is shown as a mask with the percentage; `progress` is not supported.
+- `itemRender` is only available as a slot, with params `{ file, index, fileList, actions: { preview, remove, retry } }` (no `originNode`, no `actions.download`); `showUploadList.removeIcon` / `extra` also have same-named slots.
+- `locale` has an extra `upload` (text of the upload button) and no `downloadFile`.
+- Adds `capture` (same name as on PC) and the `chooseFile` / `upload` / `abort` methods; `nativeElement` is the root `div`.
+- Desktop interactions are not supported: drag-and-drop upload (`Upload.Dragger`, `type`, the `drop` event), `directory`, `pastable` and the `focus` event.
+- `classes` / `styles` only accept objects; `accept` / `customRequest` etc. cannot be configured globally through `ConfigProvider`.
+- Types are prefixed with the component name: `UploadRawFile` (PC `VcFile`), `UploadShowUploadList` (PC `ShowUploadListInterface`), `UploadAcceptConfig` (PC `AcceptConfig`). `UploadFile` has no `fileName` / `linkProps` / `crossorigin` / `preview` fields.

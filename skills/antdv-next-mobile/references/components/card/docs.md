@@ -34,8 +34,8 @@ description: A general purpose card container.
 | footer | Free-form footer below the content (mobile only), the same-named slot takes precedence | `VueNode` | - |
 | loading | Show a skeleton placeholder while loading | `boolean` | `false` |
 | variant | Variant of the card | `'outlined' \| 'borderless'` | `'outlined'` |
-| bordered | Whether the card has a border, `false` is equivalent to `variant="borderless"` | `boolean` | `true` |
-| size | Size of the card | `'default' \| 'small'` | `'default'` |
+| bordered | Deprecated, use `variant`. `false` is equivalent to `variant="borderless"` | `boolean` | - |
+| size | Size of the card, follows `componentSize` of `ConfigProvider` when not set. `'default'` is a deprecated alias of `'middle'` | `'middle' \| 'small'` | `'middle'` |
 | type | Card type, `inner` is used for cards nested in a card | `'inner'` | - |
 | clickable | Whether the whole card has press feedback (mobile only) | `boolean` | `false` |
 | rootClass | Class name of the root node | `string` | - |
@@ -54,6 +54,14 @@ Native events such as `click` are passed through to the root node, so `@click` c
 | cover | Card cover |
 | actions | Action group, each root node in the slot is one action |
 | footer | Footer |
+
+### Card Methods
+
+Available through `ref`, typed as `CardRef`.
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | Root node of the card | `HTMLDivElement \| null` |
 
 ### Card.Meta Props
 
@@ -76,6 +84,14 @@ Use `<am-card-meta>` in templates.
 | title | Title |
 | description | Description |
 
+### Card.Meta Methods
+
+Available through `ref`, typed as `CardMetaRef`.
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | Root node | `HTMLDivElement \| null` |
+
 ## Design Token
 
 | Token | Description | Default |
@@ -92,9 +108,13 @@ Use `<am-card-meta>` in templates.
 
 ## Differences from PC
 
-- Adds `clickable` (press scale + opacity feedback) in place of `hoverable` on PC.
-- Adds the `footer` prop / slot and the matching semantic structure.
-- Tab related features are not supported: `tabList`, `activeTabKey`, `defaultActiveTabKey`, `tabBarExtraContent`, `tabProps` and the `tabChange` event. Compose `Tabs` inside the card content instead.
+- Adds `clickable` (press scale + opacity feedback); `hoverable` (hover effect) on PC is not supported.
+- Adds the `footer` prop / slot and the matching `footer` semantic structure.
+- `Card.Meta` additionally supports `rootClass`.
+- `size` uses `middle` (`medium` on PC); `default` is a deprecated alias.
+- `classes` / `styles` only accept objects, the function form is not supported.
+- Tab related features are not supported: the `tabList`, `activeTabKey`, `defaultActiveTabKey`, `tabBarExtraContent`, `tabProps` props, the `tabChange` event and the `tabContentRender` / `tabLabelRender` / `tabBarExtraContent` slots. Compose `Tabs` inside the card content instead.
 - `Card.Grid` is not provided, use `Grid` for grid layouts.
-- The deprecated `headStyle` / `bodyStyle` are not supported, use `styles.header` / `styles.body` instead.
-- The loading state is a built-in lightweight skeleton that does not depend on the `Skeleton` component.
+- The deprecated `headStyle` / `bodyStyle` are not supported, use `styles.header` / `styles.body` instead; `prefixCls` is not supported.
+- The `card` / `cardMeta` component config and the global `variant` of `ConfigProvider` are not read, `variant` only comes from the prop.
+- The loading state uses the default title + paragraph placeholder of `Skeleton` (4 paragraph rows without a title on PC).

@@ -27,23 +27,23 @@ The API is aligned with `Divider` of Antdv Next: `orientation` controls the dire
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| orientation | Direction of the divider | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| vertical | Whether vertical, equivalent to `orientation="vertical"` | `boolean` | `false` |
-| type | Alias of `orientation`, kept for compatibility with Antdv Next | `'horizontal' \| 'vertical'` | - |
-| titlePlacement | Position of the title (`left` / `right` are equivalent to `start` / `end`) | `'start' \| 'center' \| 'end'` | `'center'` |
+| orientation | Direction of the divider. Takes priority over `vertical` / `type` when set together | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| vertical | Whether vertical. `orientation` takes priority when both are set | `boolean` | `false` |
+| type | Deprecated, use `orientation` instead (lowest priority) | `'horizontal' \| 'vertical'` | - |
+| titlePlacement | Position of the title. The legacy values `left` / `right` are also accepted (equivalent to `start` / `end`, swapped in RTL) | `'start' \| 'center' \| 'end'` | `'center'` |
 | variant | Line style | `'solid' \| 'dashed' \| 'dotted'` | `'solid'` |
 | dashed | Whether the line is dashed, equivalent to `variant="dashed"` | `boolean` | `false` |
-| plain | Whether the title is displayed in plain body text style | `boolean` | `true` |
-| size | Vertical spacing of a horizontal divider | `'small' \| 'middle' \| 'large'` | `'large'` |
+| plain | Whether the title is displayed in plain body text style (secondary color, body font size, normal weight) | `boolean` | `true` |
+| size | Vertical spacing of a horizontal divider | `'small' \| 'middle' \| 'large'` | - (follows `componentSize` of `ConfigProvider`, large spacing when unset) |
 | rootClass | Class name of the root node | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'rail' \| 'content', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'rail' \| 'content', CSSProperties>` | - |
+| classes | Semantic structure class names; without a title `rail` is applied to the root node | `Record<'root' \| 'rail' \| 'content', string>` | - |
+| styles | Semantic structure styles; without a title `rail` is applied to the root node | `Record<'root' \| 'rail' \| 'content', CSSProperties>` | - |
 
 ### Slots
 
 | Slot | Description |
 | --- | --- |
-| default | The title inside the divider, only works for a horizontal divider |
+| default | The title inside the divider, only works for a horizontal divider. A slot without real content (e.g. a falsy `v-if`) renders a plain line |
 
 ## Design Token
 
@@ -62,6 +62,11 @@ Customize through `theme.components.Divider` of `ConfigProvider`, or by overridi
 
 ## Differences from PC
 
+- `plain` defaults to `true` (`false` on PC): on mobile the title is a light caption by default and uses the secondary text color. Set `:plain="false"` for the bold heading style of PC.
 - The default vertical spacing is `16px` (`24px` on PC), and `middle` / `small` are `12px` / `8px`, which better suits the information density of mobile.
+- `size` uses the library-wide `'small' | 'middle' | 'large'`; the `'medium'` value added on PC is not supported.
+- A vertical divider always ignores the title.
+- `orientation` does not accept the deprecated PC values `left` / `right` / `center`; use `titlePlacement` instead.
 - The deprecated `orientationMargin` is not supported; use `--am-divider-placement-rail-width` or `styles.content` instead.
 - `classes` / `styles` only support the object form, not the function form.
+- `prefixCls` and the component-level `divider` config of `ConfigProvider` are not supported; use `theme.components.Divider` or CSS variables. `nativeElement` is not exposed; read the root node from `$el` of the component instance.

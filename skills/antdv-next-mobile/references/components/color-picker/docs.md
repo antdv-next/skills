@@ -29,8 +29,8 @@ The API is aligned with `ColorPicker` of Antdv Next: `value` is a color string o
 
 | Prop | Description | Type | Default |
 | --- | --- | --- | --- |
-| value (v-model) | The committed color; `null` / an empty string means no color | `string \| Color \| null` | - |
-| defaultValue | Default color (uncontrolled) | `string \| Color \| null` | - |
+| value (v-model) | The committed color; `null` / an empty string means no color | [ColorValueType](#color-value-type) | - |
+| defaultValue | Default color (uncontrolled) | [ColorValueType](#color-value-type) | - |
 | valueFormat | Output format of `v-model:value`: a string in that format when set, a `Color` object otherwise | `'hex' \| 'rgb' \| 'hsb' \| ((color: Color) => string)` | - |
 | format (v-model) | Color format of the inputs and the trigger text | `'hex' \| 'rgb' \| 'hsb'` | - |
 | defaultFormat | Default color format (uncontrolled) | `'hex' \| 'rgb' \| 'hsb'` | `'hex'` |
@@ -118,6 +118,14 @@ Slot: `panelRender`, same as ColorPicker.
 | defaultOpen | Whether it is expanded by default | `boolean` | `true` |
 | key | Key of the group | `string \| number` | - |
 
+### ColorValueType
+
+The type of `value` / `defaultValue`, same name as Antdv Next (without the gradient array). `ColorPickerValueType` is an alias of it.
+
+```ts
+type ColorValueType = string | Color | null
+```
+
 ### Color
 
 The color object handed to the events, `showText` and `v-model:value` (without `valueFormat`), same as Antdv Next.
@@ -164,11 +172,13 @@ See [Picker](../picker/docs.md) for the other tokens of the trigger and the popu
 
 - A bottom popup with "Cancel / OK" in its header replaces the dropdown panel: dragging, typing and tapping a preset only change a pending color and fire `select`; the color is committed and `change` / `update:value` fire after tapping "OK" (consistent with the other pickers of this library). `changeComplete` still fires when a drag ends, but the color is not committed at that point. Adds the `select`, `confirm`, `cancel` events and the `toggle()` method.
 - `clear` fires once the cleared color is committed (OK tapped); the inline `ColorPickerPanel` has no pending state, so its `change` and `clear` fire immediately.
-- Gradient mode (`mode: 'gradient'`) is not supported: the value type has no gradient array, `Color` has no `isGradient()` / `getColors()`, and the `singleColor` / `gradientColor` locale texts are unused for now.
+- Gradient mode (`mode: 'gradient'`) is not supported: the value type `ColorValueType` has no gradient array, `Color` has no `isGradient()` / `getColors()`, and the `singleColor` / `gradientColor` locale texts are unused for now.
 - No `trigger` (there is no hover on mobile), `placement`, `arrow` or `autoAdjustOverflow`; the popup container uses `getContainer` (same as Popup), `getPopupContainer` is not supported.
 - The format switch is a Segmented instead of a dropdown Select; the number inputs have no stepper buttons; the clear button is a button with text.
 - Adds mobile props: `title`, `okText`, `cancelText`, `maskClosable`, `zIndex`, `defaultOpen`, `id`, as well as the embeddable `ColorPickerPanel` (`ColorPicker.Panel`).
 - The default slot is a scoped slot `{ open, value, label, disabled, toggle }`; call `toggle()` yourself to open the popup.
 - `classes` / `styles` only accept objects: `root`, `body`, `content`, `description`, `popup` for ColorPicker (`popup` is the popup body, there is no `popup.root` / `popup.container`); `root`, `palette`, `slider`, `input`, `presets` for ColorPickerPanel.
 - The color model is built in and produces the same strings as PC; color names (such as `red`) are not supported, and out-of-range `rgb()` channels are clamped to 0 - 255.
+- Exported types are prefixed with the component name: `ColorPickerPresetsItem`, `ColorPickerFormat`, `ColorPickerValueFormat` (`PresetsItem`, `ColorFormatType`, `ColorValueFormatType` of PC are not exported from its package entry); `Color` and `ColorValueType` keep the PC names.
+- `size` is `'small' | 'middle' | 'large'` without the `medium` alias; there is no component-level `colorPicker` config on ConfigProvider; `focus()` / `blur()` are not exposed (they are no-ops on PC).
 - In RTL the palette and the sliders keep their physical direction and are not mirrored.

@@ -18,6 +18,7 @@ The API is aligned with `InputNumber` of Antdv Next. Mobile uses `mode="spinner"
 | Precision and formatting | demo/formatter.md |
 | Sizes and variants | demo/size.md |
 | Input mode and custom buttons | demo/mode.md |
+| Clear button and decimal separator | demo/allow-clear.md |
 | Status | demo/disabled.md |
 | Use in a form | demo/form.md |
 
@@ -35,18 +36,20 @@ The API is aligned with `InputNumber` of Antdv Next. Mobile uses `mode="spinner"
 | precision | The precision of the value (number of decimal places) | `number` | - |
 | mode | Display mode: `spinner` is a stepper with buttons on both sides, `input` is a full-width input | `'spinner' \| 'input'` | `'spinner'` |
 | controls | Whether to show the +/- buttons; custom icons can also be set | `boolean \| { upIcon?: VueNode, downIcon?: VueNode }` | `true` |
-| formatter | Specifies the format of the value presented in the input | `(value: number \| string, info: { userTyping: boolean, input: string }) => string` | - |
+| formatter | Specifies the format of the value presented in the input; only called on commit (blur / step / external change), `info.userTyping` is always `false` | `(value: number \| string, info: { userTyping: boolean, input: string }) => string` | - |
 | parser | Specifies how to convert the output of `formatter` back to a number | `(displayValue: string) => number \| string` | - |
+| decimalSeparator | Decimal separator (e.g. `','`): replaces the decimal point when displaying and is converted back when typing; ignored when `formatter` / `parser` is set | `string` | - |
 | stringMode | String value mode, `change` returns a string (keeps precision and trailing zeros) | `boolean` | `false` |
 | changeOnBlur | Whether to commit (clamp to the range, format) the typed content on blur | `boolean` | `true` |
 | keyboard | Whether to enable stepping with the keyboard up / down keys | `boolean` | `true` |
 | longPress | Whether long-pressing a button steps continuously | `boolean` | `true` |
 | disabled | Disabled | `boolean` | `false` |
 | readOnly | Read only (can also be written as `readonly`) | `boolean` | `false` |
+| allowClear | Whether to show a clear button; the cleared value is `null` | `boolean` \| [AllowClearConfig](#allowclearconfig) | `false` |
 | prefix | Prefix; the same-named slot takes precedence | `VueNode` | - |
 | suffix | Suffix; the same-named slot takes precedence | `VueNode` | - |
 | placeholder | Placeholder text | `string` | - |
-| status | Validation status | `'error' \| 'warning'` | - |
+| status | Validation status | `'error' \| 'warning' \| 'success' \| 'validating'` | - |
 | size | Size | `'small' \| 'middle' \| 'large'` | `'middle'` |
 | variant | Variant | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` (`'borderless'` inside a form) |
 | inputmode | Type of the virtual keyboard; set it to `'text'` when negative numbers need to be entered | `string` | `'decimal'` |
@@ -54,8 +57,8 @@ The API is aligned with `InputNumber` of Antdv Next. Mobile uses `mode="spinner"
 | name | Native `name` | `string` | - |
 | id | The `id` of the native input, defaults to the field id inside `FormItem` | `string` | - |
 | rootClass | Class name of the root node | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'input' \| 'prefix' \| 'suffix' \| 'action', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'input' \| 'prefix' \| 'suffix' \| 'action', CSSProperties>` | - |
+| classes | Semantic structure class names | `Record<'root' \| 'input' \| 'prefix' \| 'suffix' \| 'clear' \| 'action', string>` | - |
+| styles | Semantic structure styles | `Record<'root' \| 'input' \| 'prefix' \| 'suffix' \| 'clear' \| 'action', CSSProperties>` | - |
 
 ### Events
 
@@ -68,6 +71,7 @@ The API is aligned with `InputNumber` of Antdv Next. Mobile uses `mode="spinner"
 | pressEnter | The callback triggered when Enter is pressed | `(event: KeyboardEvent) => void` |
 | focus | Triggered when getting focus | `(event: FocusEvent) => void` |
 | blur | Triggered when losing focus | `(event: FocusEvent) => void` |
+| clear | Triggered when the clear button is tapped | `() => void` |
 
 ### Slots
 
@@ -77,12 +81,21 @@ The API is aligned with `InputNumber` of Antdv Next. Mobile uses `mode="spinner"
 | suffix | Suffix, takes precedence over the `suffix` prop |
 | upIcon | Custom icon of the "plus" button, takes precedence over `controls.upIcon` |
 | downIcon | Custom icon of the "minus" button, takes precedence over `controls.downIcon` |
+| clearIcon | Custom clear icon, takes precedence over `allowClear.clearIcon` |
+
+### AllowClearConfig
+
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| clearIcon | Custom clear icon; the same-named slot takes precedence | `VueNode` | - |
+| disabled | Whether to disable (hide) the clear button | `boolean` | `false` |
+| label | Accessible name of the clear button | `string` | "Clear" from the locale |
 
 ### Methods
 
 | Method | Description | Type |
 | --- | --- | --- |
-| focus | Get focus | `(options?: FocusOptions) => void` |
+| focus | Get focus; `cursor` sets the caret after focusing (`'all'` selects everything) | `(options?: { preventScroll?: boolean, cursor?: 'start' \| 'end' \| 'all' }) => void` |
 | blur | Remove focus | `() => void` |
 | input | The native `input` element | `HTMLInputElement` |
 | nativeElement | The root element | `HTMLElement` |
@@ -106,11 +119,18 @@ Customize through `theme.components.InputNumber` of `ConfigProvider`, or by over
 | `--am-input-number-action-color` | Icon color of the buttons | `var(--am-color-primary)` |
 | `--am-input-number-action-background` | Background color of the buttons | `var(--am-color-fill-tertiary)` |
 | `--am-input-number-action-active-background` | Background color of the buttons when pressed | `var(--am-color-fill)` |
+| `--am-input-number-clear-size` | Size of the clear icon | `16px` |
 
 ## Differences from PC
 
 - Defaults to `mode="spinner"` (PC defaults to `input`): the − / + buttons sit on both sides with a larger touch area, and long press steps continuously (`longPress`).
-- `inputmode` defaults to `'decimal'` to bring up the numeric keyboard.
-- `addonBefore` / `addonAfter`, `allowClear`, `changeOnWheel`, `type` and mouse events are not supported; the `emitter` of the `step` event has no `'wheel'`.
+- `controls` only applies to `mode="spinner"`; `mode="input"` never renders step buttons (the small hover arrows of PC are not touchable). When disabled / read only the buttons stay visible but disabled (PC hides them), so the stepper width does not jump.
+- `inputmode` defaults to `'decimal'` to bring up the numeric keyboard; `type` is not supported (`type="number"` breaks formatting and the caret on mobile browsers), use `inputmode` to pick the keyboard.
+- The clear button of `allowClear` is always visible when there is content (no hover state); in the stepper its room is reserved; the `allowClear` config has no `tabIndex`.
+- `formatter` only runs when the value is committed (blur / step / external change), never while typing, so `info.userTyping` is always `false` and `info.input` is always `''`.
+- Adds the `longPress` and `inputmode` props and the `upIcon` / `downIcon` slots; `autofocus` / `name` / `id` / `readonly` are explicit props applied to the native input, other attrs (including `tabindex`) land on the root node.
+- `changeOnWheel` is not supported (the `emitter` of the `step` event has no `'wheel'`), nor are `addonBefore` / `addonAfter` and `bordered`, which are deprecated on PC (use `Space.Compact` and `variant`).
+- Mouse events and `keydown` / `keyup` / `compositionstart` / `compositionend` / `beforeinput` are not component events; their listeners are attached to the root node as native listeners.
+- `classes` / `styles` only support the object form and have no `actions` key (the two buttons sit on opposite sides without a common wrapper, use `action`).
 - `stringMode` is based on native number arithmetic and does not provide high-precision decimal support beyond the precision of `Number`.
-- `classes` / `styles` only support the object form.
+- `min` / `max` are unbounded when omitted.

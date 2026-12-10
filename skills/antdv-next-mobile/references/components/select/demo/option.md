@@ -29,7 +29,7 @@ const color = ref('#1677ff')
   <am-flex vertical gap="small">
     <am-select v-model:value="plan" :options="plans" title="Delivery" />
     <am-select v-model:value="color" :options="colors" title="Theme color">
-      <template #option="{ option }">
+      <template #optionRender="{ option }">
         <am-flex align="center" gap="small">
           <span class="demo-dot" :style="{ background: String(option.value) }" />
           {{ option.label }}

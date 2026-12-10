@@ -8,7 +8,7 @@ description: A set of carousel areas, with swipe gestures, seamless looping and 
 - When there is a group of content on the same level that needs to be shown in turn within a limited space, such as home page banners, product galleries or onboarding pages.
 - When there is insufficient content space, it can be used to save space in the form of a revolving door, playing in a loop.
 
-The API is aligned with `Carousel` of Antdv Next (`autoplay`, `dots`, `dotPlacement`, `infinite`, `effect`, `beforeChange`, `afterChange`, `goTo` / `next` / `prev`), and the gestures are re-implemented for mobile: finger-following swipe, velocity detection, direction lock (a horizontal carousel never blocks the vertical page scroll) and seamless looping. Each direct child of the default slot is one slide; `v-for` and `<template>` fragments are flattened automatically.
+The API is aligned with `Carousel` of Antdv Next (`autoplay`, `autoplaySpeed`, `dots`, `dotPlacement`, `infinite`, `effect`, `beforeChange`, `afterChange`, `goTo` / `next` / `prev`), and the gestures are re-implemented for mobile: finger-following swipe, velocity detection, direction lock (a horizontal carousel never blocks the vertical page scroll) and seamless looping. Each direct child of the default slot is one slide; `v-for` and `<template>` fragments are flattened automatically.
 
 ## Examples
 
@@ -35,19 +35,21 @@ The API is aligned with `Carousel` of Antdv Next (`autoplay`, `dots`, `dotPlacem
 | dotPosition | Position of the dots, please use `dotPlacement` instead | `'top' \| 'bottom' \| 'start' \| 'end' \| 'left' \| 'right'` | - |
 | infinite | Whether to loop seamlessly | `boolean` | `true` |
 | speed | Duration of the switching animation (ms) | `number` | `300` |
-| initialSlide | Index of the slide shown initially | `number` | `0` |
+| initialSlide | Index of the slide shown initially; the carousel goes to it when it changes (same as PC) | `number` | `0` |
 | vertical | Whether to scroll vertically. When not set it behaves like PC: vertical when `dotPlacement` is `start` / `end` | `boolean` | - |
 | draggable | Whether slides can be switched by swipe gestures | `boolean` | `true` |
-| allowTouchMove | Temporarily enable / disable gestures (e.g. while an inner element is handling a gesture) | `boolean` | `true` |
+| swipe | Whether the swipe gesture is enabled, can be turned off temporarily (e.g. while an inner element is handling a gesture) | `boolean` | `true` |
+| ~~allowTouchMove~~ | Deprecated, please use `swipe` instead | `boolean` | `true` |
+| rtl | Whether to lay out from right to left. Follows `direction` of `ConfigProvider` by default, ignored when vertical | `boolean` | - |
 | effect | Transition effect | `'scrollx' \| 'fade'` | `'scrollx'` |
 | slideSize | Size of each slide as a percentage of the carousel width (height when vertical), adjacent slides peek out when it is less than 100 | `number` | `100` |
 | trackOffset | Starting offset of the track, as a percentage of the carousel width | `number` | `0` |
 | stuckAtBoundary | In non-infinite mode, whether the first and last slides stick to the edge (ignoring `trackOffset`) | `boolean` | `true` |
-| indicator | Custom indicator which replaces the dots, the same-named slot takes precedence | `VueNode \| ((info: { current: number, total: number }) => VueNode)` | - |
+| indicator | Custom indicator which replaces the dots, the same-named slot takes precedence | `VNodeChild \| ((info: { current: number, total: number }) => VNodeChild)` | - |
 | stopPropagation | Whether to stop handled touch events from bubbling (used for nested carousels) | `boolean` | `false` |
 | rootClass | Class name of the root node | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'track' \| 'slide' \| 'dots' \| 'dot', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'track' \| 'slide' \| 'dots' \| 'dot', CSSProperties>` | - |
+| classes | Semantic structure class names | `Partial<Record<'root' \| 'track' \| 'slide' \| 'dots' \| 'dot', string>>` | - |
+| styles | Semantic structure styles | `Partial<Record<'root' \| 'track' \| 'slide' \| 'dots' \| 'dot', CSSProperties>>` | - |
 
 ### Events
 
@@ -55,6 +57,8 @@ The API is aligned with `Carousel` of Antdv Next (`autoplay`, `dots`, `dotPlacem
 | --- | --- | --- |
 | beforeChange | Triggered before switching | `(current: number, next: number) => void` |
 | afterChange | Triggered when the switching animation ends | `(current: number) => void` |
+| swipe | Triggered on release after a swipe gesture that passed the switching threshold, with the direction of the finger | `(direction: 'left' \| 'right' \| 'up' \| 'down') => void` |
+| edge | In non-infinite mode, triggered when dragging outwards on the first / last slide (once per gesture) | `(direction: 'left' \| 'right' \| 'up' \| 'down') => void` |
 
 ### Slots
 
@@ -71,6 +75,7 @@ The API is aligned with `Carousel` of Antdv Next (`autoplay`, `dots`, `dotPlacem
 | next | Go to the next slide | `() => void` |
 | prev | Go to the previous slide | `() => void` |
 | resize | Re-measure the size (called automatically when the container size changes) | `() => void` |
+| nativeElement | Root DOM element | `HTMLElement \| undefined` |
 
 ## Design Token
 
@@ -89,8 +94,14 @@ Customize through `theme.components.Carousel` of `ConfigProvider`, or override t
 
 ## Differences from PC
 
-- It does not depend on `slick`; gestures and animations are re-implemented for mobile. `arrows`, `prevArrow` / `nextArrow`, `waitForAnimate`, `fade` (use `effect="fade"`), `innerSlider`, the `autoPlay()` method and slick events such as `init` / `swipe` / `lazyLoad` are not supported.
-- `draggable` defaults to `true` (`false` on PC), `speed` defaults to `300` (`500` on PC).
-- Added the `autoplaySpeed`, `slideSize`, `trackOffset`, `stuckAtBoundary`, `allowTouchMove` and `stopPropagation` props, the `indicator` prop / slot and the `resize` method.
+- It does not depend on `slick`; gestures and animations are re-implemented for mobile. slick settings outside the API table (`adaptiveHeight`, `lazyLoad`, `cssEase`, `touchThreshold`, `responsive`, `pauseOnHover`, `accessibility` ...) are not supported.
+- `beforeChange` / `afterChange` are events (`@before-change` / `@after-change`); on PC they are function props. The arguments are the same.
+- `draggable` means touch swiping and defaults to `true` (mouse dragging, `false` on PC); `speed` defaults to `300` (`500` on PC).
+- No arrows: the `arrows`, `prevArrow` / `nextArrow` props and slots are not supported, build your own with the `prev()` / `next()` methods.
+- `waitForAnimate` (it behaves like `false`: a new gesture interrupts the animation), `fade` (use `effect="fade"`), `slickGoTo` and `prefixCls` are not supported.
+- The layout settings `slidesToShow` / `slidesToScroll` / `centerMode` / `centerPadding` / `variableWidth` / `rows` / `slidesPerRow` are replaced by the percent based `slideSize` / `trackOffset` / `stuckAtBoundary`.
+- `customPaging` / `appendDots` are replaced by the `indicator` prop / slot.
+- The `init` / `reInit` / `lazyLoad` / `lazyLoadError` events, the `autoPlay()` method and `innerSlider` are not supported (autoplay is driven by the `autoplay` prop).
+- Added the `stopPropagation` prop, the `classes` / `styles` semantic structure and the `resize` method.
 - Autoplay pauses while a finger is holding the carousel and while the page is hidden; in non-infinite mode it returns to the first slide after the last one.
 - A vertical carousel needs an explicit height.

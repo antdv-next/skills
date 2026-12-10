@@ -37,7 +37,7 @@ It is displayed in a bottom popup by default and controlled with `v-model:open`;
 | minDate | The minimum selectable date | `Dayjs \| string` | Today |
 | maxDate | The maximum selectable date | `Dayjs \| string` | Six months later |
 | disabledDate | Dates that cannot be selected | `(date: Dayjs) => boolean` | - |
-| virtual | Virtual scrolling: only the months near the visible area are rendered, staying smooth even when the selectable range spans many years; renders all months when `false` | `boolean` | `true` |
+| virtual | Virtual scrolling: only the months near the visible area are rendered, staying smooth even when the selectable range spans many years; renders all months when `false`. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `true` |
 | maxRange | The maximum number of selectable days in range mode; the maximum number of selectable dates in multiple mode | `number` | - |
 | showRangePrompt | Whether to show a prompt when `maxRange` is exceeded | `boolean` | `true` |
 | rangePrompt | The prompt text shown when `maxRange` is exceeded | `string` | `'Choose no more than N days'` |
@@ -50,14 +50,15 @@ It is displayed in a bottom popup by default and controlled with `v-model:open`;
 | okText | Text of the confirm button | `string` | `'Confirm'` |
 | rowHeight | Height of a date row (px) | `number` | `64` |
 | formatter | Processes each date before rendering: change its text, top / bottom info, class name or type | `(day: CalendarDay) => CalendarDay` | - |
-| cellRender | Custom content of a date cell. The same-named slot takes precedence | `(info: { date: Dayjs, day: CalendarDay }) => VueNode` | - |
+| cellRender | Custom content of a date cell. The same-named slot takes precedence. A function is always called like PC, with `(date, info)`; the day object is in `info.day` | `(date: Dayjs, info: CalendarCellRenderInfo) => VueNode` | - |
+| locale | Texts of this calendar, merged over the locale of ConfigProvider | [CalendarLocale](#calendarlocale) | - |
 | poppable | Whether to display in a bottom popup; `false` for the inline view | `boolean` | `true` |
 | open (v-model) | Whether the popup is open | `boolean` | - |
 | defaultOpen | Whether the popup is open by default | `boolean` | `false` |
 | trigger | Whether to render an input-like trigger showing the formatted value (popup mode only) | `boolean` | `false` |
 | format | Display format of the trigger | `string \| ((value: Dayjs) => string)` | `'YYYY-MM-DD'` |
 | placeholder | Placeholder of the trigger | `string` | `'Calendar'` |
-| disabled | Whether it is disabled | `boolean` | `false` |
+| disabled | Whether it is disabled; inherits from ConfigProvider / Form when not set | `boolean` | - |
 | allowClear | Show a clear icon when the trigger has a value | `boolean` | `false` |
 | status | Validation status of the trigger | `'error' \| 'warning'` | - |
 | variant | Variant of the trigger, `borderless` by default inside a form | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
@@ -70,8 +71,8 @@ It is displayed in a bottom popup by default and controlled with `v-model:open`;
 | destroyOnHidden | Destroy the popup content when closed | `boolean` | `false` |
 | id | The id of the trigger, defaults to the field id inside a form | `string` | - |
 | rootClass | Class name of the root element (applied to the popup root and the trigger in popup mode) | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'trigger' \| 'popup' \| 'header' \| 'body' \| 'month' \| 'day' \| 'footer', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'trigger' \| 'popup' \| 'header' \| 'body' \| 'month' \| 'day' \| 'footer', CSSProperties>` | - |
+| classes | Semantic structure class names. `content` is the grid of days of a month, `item` a date cell, `itemContent` the content area of a cell (the element that carries the selected background); `day` is the former name of `item`, deprecated | `Record<'root' \| 'trigger' \| 'popup' \| 'header' \| 'body' \| 'month' \| 'content' \| 'item' \| 'itemContent' \| 'footer', string>` | - |
+| styles | Semantic structure styles, same keys as `classes` | `Record<'root' \| 'trigger' \| 'popup' \| 'header' \| 'body' \| 'month' \| 'content' \| 'item' \| 'itemContent' \| 'footer', CSSProperties>` | - |
 
 ### CalendarDay
 
@@ -87,13 +88,40 @@ The date object that `formatter` receives and returns.
 | className | Extra class name | `string` |
 | isToday | Whether it is today | `boolean` |
 
+### CalendarCellRenderInfo
+
+The second argument of `cellRender` (`info` in the slot params).
+
+| Property | Description | Type |
+| --- | --- | --- |
+| originNode | The default content of the cell (top info, text, bottom info); return it to add a mark to the default content | `VNodeChild` |
+| today | Today | `Dayjs` |
+| type | The type of the cell, always `'date'` | `'date'` |
+| range | Set on the two ends of a range | `'start' \| 'end'` |
+| day | The date object after `formatter` | [CalendarDay](#calendarday) |
+| date | The date of the cell, same as the first argument | `Dayjs` |
+
+### CalendarLocale
+
+Every field is optional; a field that is not set comes from the locale of ConfigProvider.
+
+| Property | Description | Type |
+| --- | --- | --- |
+| title | The title and the placeholder of the trigger | `string` |
+| confirm | Text of the confirm button | `string` |
+| today | The top info of today | `string` |
+| start / end / startEnd | The bottom info of the start / the end / a one-day range | `string` |
+| weekdays | The seven weekday names, Sunday first | `string[]` |
+| monthFormat | The dayjs format of the month caption | `string` |
+| rangePrompt | The prompt shown when `maxRange` is exceeded | `(maxRange: number) => string` |
+
 ### Events
 
 | Event | Description | Type |
 | --- | --- | --- |
 | change | Triggered when the committed value changes | `(value, dateString: string \| string[]) => void` |
 | confirm | Triggered when the confirm button is clicked (or when the selection is complete with `showConfirm=false`) | `(value) => void` |
-| select | Triggered when any selectable date is clicked; the value is not committed yet and a range may only have its start date | `(value) => void` |
+| select | Triggered when any selectable date is clicked; the value is not committed yet and a range may only have its start date. `value` is the pending selection, `selectInfo.date` the date that was tapped | `(value, selectInfo: { source: 'date', date: Dayjs }) => void` |
 | cancel | Triggered when the popup is closed without confirming | `() => void` |
 | openChange | Triggered when the popup opens / closes | `(open: boolean) => void` |
 | monthShow | Triggered when a month enters the visible area | `(info: { date: Dayjs, title: string }) => void` |
@@ -106,7 +134,7 @@ The date object that `formatter` receives and returns.
 | --- | --- | --- |
 | default | Custom trigger (popup mode) | `{ open, value, label, disabled, toggle }` |
 | title | Custom title | - |
-| cellRender | Custom content of a date cell, takes precedence over the `cellRender` prop | `{ date: Dayjs, day: CalendarDay }` |
+| cellRender | Custom content of a date cell, takes precedence over the `cellRender` prop | `{ date: Dayjs, info: CalendarCellRenderInfo, day: CalendarDay }` |
 | footer | Custom footer area, replaces the confirm button | `{ confirm: () => void, disabled: boolean }` |
 | suffixIcon | Suffix icon of the trigger | - |
 
@@ -117,6 +145,7 @@ The date object that `formatter` receives and returns.
 | scrollToDate | Scroll to the month of the given date | `(date: Dayjs \| string) => void` |
 | reset | Reset the uncommitted selection to the given value (the committed value by default) and scroll to it | `(date?: CalendarValue \| null) => void` |
 | toggle | Toggle the popup; the target state can be passed | `(open?: boolean) => void` |
+| nativeElement | The root element of the calendar panel (`.am-calendar`); `null` while the popup has not been rendered | `HTMLElement \| null` |
 
 ## Design Token
 
@@ -148,8 +177,12 @@ Customize through `theme.components.Calendar` of `ConfigProvider`, or override t
 
 `Calendar` on PC is a **data display** component (a calendar panel that shows schedules by month / year); `Calendar` on mobile is a **date selection** component that covers the use cases of the `DatePicker` panel and `RangePicker` on PC. Their APIs are not interchangeable:
 
-- The PC props `mode`, `fullscreen`, `headerRender`, `fullCellRender`, `validRange`, `showWeek` and the `panelChange` event are not supported.
-- `value` supports a single date, a range and multiple dates (`selectionMode`), and like DatePicker it supports `valueFormat`, `minDate`, `maxDate` and `disabledDate`.
-- `cellRender` keeps the PC name and its parameter is `{ date, day }`; `formatter` is recommended for extra information.
-- Added popup APIs (`poppable`, `open`, `showConfirm`, the `confirm` / `cancel` events), trigger APIs (`trigger`, `format`, `placeholder`, etc., used the same way as other selection form fields) and the `scrollToDate` and `reset` methods; the month list uses virtual scrolling by default (`virtual`).
+- The PC props `mode`, `fullscreen`, `headerRender`, `fullCellRender`, `showWeek`, `prefixCls` and the deprecated `dateCellRender` family, the `panelChange` event and `Calendar.generateCalendar` are not supported. Months scroll vertically, so there is no panel month and no year view: customize the header with `title`, and `monthShow` fires when a month enters the visible area.
+- `validRange` is replaced by `minDate` / `maxDate` (as in DatePicker), which also define the range of months that can be scrolled.
+- `value` supports a single date, a range and multiple dates (`selectionMode`), and like DatePicker it supports `valueFormat` and `disabledDate`.
+- `change` receives `(value, dateString)` (as in DatePicker) and only fires on commit; the first argument of `select` is the pending selection, not the tapped date, which is in `selectInfo.date`; `selectInfo.source` is always `'date'`.
+- The `cellRender` prop is always called with `(date, info)` as on PC (the slot gets the single object `{ date, info, day }`), but it replaces the whole content of the cell (like `fullCellRender` on PC); return `info.originNode` to keep the default content. `info` has no `prefixCls` / `locale` and adds `day`. `formatter` is recommended when only text info is added. The 0.2.0 object form of the `cellRender` prop, `({ date, day }) =>`, is no longer supported: write `(date, info) =>` and read the day object from `info.day`; the same-named slot is unchanged.
+- `classes` / `styles` accept an object only, not a function; besides the PC keys `root`, `header`, `body`, `content`, `item` and `itemContent` there are `trigger`, `popup`, `month` and `footer`.
+- `locale` is a part of the mobile `Calendar` locale (see [CalendarLocale](#calendarlocale)), not the DatePicker locale used on PC.
+- Added popup APIs (`poppable`, `open`, `showConfirm`, the `confirm` / `cancel` events), trigger APIs (`trigger`, `format`, `placeholder`, `disabled`, `status`, etc., used the same way as other selection form fields) and the `scrollToDate`, `reset` and `toggle` methods; the month list uses virtual scrolling by default (`virtual`).
 - To show a schedule month calendar on mobile, use the inline mode and render the schedule information with `formatter` / `cellRender`.

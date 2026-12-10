@@ -37,6 +37,8 @@ The API is aligned with `Segmented` of Antdv Next, and the selected thumb moves 
 | disabled | Whether disabled | `boolean` | `false` |
 | vertical | Arrange vertically | `boolean` | `false` |
 | orientation | Orientation, takes precedence over `vertical` | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| iconRender | Custom icon, takes precedence over `option.icon` and falls back to it when nothing is returned; the same-named slot wins | `(option: SegmentedLabeledOption) => VNodeChild` | - |
+| labelRender | Custom label, takes precedence over `option.label` and falls back to it when nothing is returned; the same-named slot wins | `(option: SegmentedLabeledOption) => VNodeChild` | - |
 | rootClass | Class name of the root node | `string` | - |
 | classes | Semantic structure class names | `Record<'root' \| 'item' \| 'icon' \| 'label', string>` | - |
 | styles | Semantic structure styles | `Record<'root' \| 'item' \| 'icon' \| 'label', CSSProperties>` | - |
@@ -49,7 +51,8 @@ The API is aligned with `Segmented` of Antdv Next, and the selected thumb moves 
 | value | Option value | `string \| number` | - |
 | icon | Option icon | `VueNode` | - |
 | disabled | Whether the option is disabled | `boolean` | `false` |
-| className | Option class name | `string` | - |
+| class | Option class name | `string` | - |
+| ~~className~~ | Deprecated, use `class` instead | `string` | - |
 
 ### Events
 
@@ -62,8 +65,8 @@ The API is aligned with `Segmented` of Antdv Next, and the selected thumb moves 
 
 | Slot | Description | Params |
 | --- | --- | --- |
-| iconRender | Custom icon, takes precedence over `option.icon` | `SegmentedLabeledOption` |
-| labelRender | Custom label, takes precedence over `option.label` | `SegmentedLabeledOption` |
+| iconRender | Custom icon, takes precedence over the `iconRender` prop and `option.icon` | `SegmentedLabeledOption` |
+| labelRender | Custom label, takes precedence over the `labelRender` prop and `option.label` | `SegmentedLabeledOption` |
 
 ## Design Token
 
@@ -84,7 +87,12 @@ Customize through `theme.components.Segmented` of `ConfigProvider`, or by overri
 
 ## Differences from PC
 
-- Options do not support `tooltip` (there is no hover on mobile) and have no hover state; press feedback uses `:active`.
+- Options do not support `tooltip` and `title` (there is no hover on mobile) and have no hover state; press feedback uses `:active`.
 - `name` is not supported: options are implemented with `role="radio"` elements and no native `<input type="radio">` is rendered.
+- Keyboard support is limited to `Enter` selecting the focused option; arrow key navigation is not supported.
 - The value type of `options` is fixed to `string | number`; no generic parameter is provided.
-- When uncontrolled and `defaultValue` is not set, the first option is selected by default.
+- `classes` / `styles` only accept the object form, not the function form, and cannot be configured globally through `ConfigProvider`; theme through `theme.components.Segmented` instead.
+- `size` is `'small' | 'middle' | 'large'`; the `'medium'` alias of PC is not accepted.
+- For a raw option, `iconRender` / `labelRender` receive it completed as `{ label, value }` (PC passes `value` only).
+- `iconRender` takes precedence over `option.icon` (on PC `option.icon` wins).
+- `className` of an option is the name used by early versions and is deprecated; use `class`, the same as PC.

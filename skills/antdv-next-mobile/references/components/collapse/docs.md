@@ -36,13 +36,15 @@ The API is aligned with `Collapse` of Antdv Next (`items`, `activeKey`, `accordi
 | ghost | Ghost mode, transparent background and no hairlines | `boolean` | `false` |
 | size | Size | `'small' \| 'middle' \| 'large'` | `'middle'` |
 | collapsible | Collapsible trigger area of all panels | `'header' \| 'icon' \| 'disabled'` | - |
-| expandIcon | Custom expand icon | `(panelProps: CollapsePanelInfo) => VueNode` | - |
+| expandIcon | Custom expand icon | (panelProps: [CollapsePanelInfo](#collapsepanelinfo)) => VNodeChild | - |
 | expandIconPlacement | Position of the expand icon | `'start' \| 'end'` | `'end'` |
 | destroyOnHidden | Whether to destroy the panel content when collapsed | `boolean` | `false` |
+| labelRender | Customize the title of `items` | `(ctx: { item: CollapseItemType, index: number }) => VNodeChild` | - |
+| contentRender | Customize the content of `items` | `(ctx: { item: CollapseItemType, index: number }) => VNodeChild` | - |
 | rootClass | Class name of the root node | `string` | - |
 | classes | Semantic structure class names | `Record<'root' \| 'header' \| 'title' \| 'body' \| 'icon', string>` | - |
 | styles | Semantic structure styles | `Record<'root' \| 'header' \| 'title' \| 'body' \| 'icon', CSSProperties>` | - |
-| ~~expandIconPosition~~ | Please use `expandIconPlacement` | `'start' \| 'end'` | - |
+| ~~expandIconPosition~~ | Deprecated, please use `expandIconPlacement` | `'start' \| 'end'` | - |
 
 Panel content is lazily rendered by default: it is rendered on first expand and stays mounted afterwards.
 
@@ -58,10 +60,25 @@ Panel content is lazily rendered by default: it is rendered on first expand and 
 | showArrow | Whether to show the expand icon | `boolean` | `true` |
 | collapsible | Collapsible trigger area of this panel, takes precedence over the same-named prop of `Collapse` | `'header' \| 'icon' \| 'disabled'` | - |
 | forceRender | Render the content even if the panel has never been expanded | `boolean` | `false` |
+| destroyOnHidden | Whether to destroy the content of this panel when collapsed, takes precedence over the same-named prop of `Collapse` | `boolean` | - |
 | class | Class name of the panel | `string` | - |
 | style | Style of the panel | `CSSProperties` | - |
 | classes | Semantic structure class names of the panel | `Record<'header' \| 'title' \| 'body' \| 'icon', string>` | - |
 | styles | Semantic structure styles of the panel | `Record<'header' \| 'title' \| 'body' \| 'icon', CSSProperties>` | - |
+
+### CollapsePanelInfo
+
+The panel info received by the `expandIcon` prop and slot.
+
+| Property | Description | Type |
+| --- | --- | --- |
+| panelKey | `key` of the panel | `string \| number` |
+| isActive | Whether the panel is expanded | `boolean` |
+| header | Panel title | `VueNode` |
+| extra | Extra content | `VueNode` |
+| showArrow | Whether the expand icon is shown | `boolean` |
+| forceRender | Whether the content is force rendered | `boolean` |
+| collapsible | Effective collapsible trigger area | `'header' \| 'icon' \| 'disabled'` |
 
 ### Collapse Events
 
@@ -75,9 +92,9 @@ Panel content is lazily rendered by default: it is rendered on first expand and 
 | Slot | Description | Params |
 | --- | --- | --- |
 | default | Declarative `<am-collapse-panel>`, rendered after `items` | - |
-| expandIcon | Custom expand icon, takes precedence over the `expandIcon` prop | `{ panelKey, isActive, header, extra, showArrow, forceRender, collapsible }` |
-| labelRender | Customize the title of `items` | `{ item: CollapseItemType, index: number }` |
-| contentRender | Customize the content of `items` | `{ item: CollapseItemType, index: number }` |
+| expandIcon | Custom expand icon, takes precedence over the `expandIcon` prop | [CollapsePanelInfo](#collapsepanelinfo) |
+| labelRender | Customize the title of `items`, takes precedence over the `labelRender` prop | `{ item: CollapseItemType, index: number }` |
+| contentRender | Customize the content of `items`, takes precedence over the `contentRender` prop | `{ item: CollapseItemType, index: number }` |
 
 ### CollapsePanel
 
@@ -91,6 +108,7 @@ Panel content is lazily rendered by default: it is rendered on first expand and 
 | showArrow | Whether to show the expand icon | `boolean` | `true` |
 | collapsible | Collapsible trigger area | `'header' \| 'icon' \| 'disabled'` | - |
 | forceRender | Render the content even if the panel has never been expanded | `boolean` | `false` |
+| destroyOnHidden | Whether to destroy the content when collapsed, takes precedence over the same-named prop of `Collapse` | `boolean` | - |
 | classes | Semantic structure class names | `Record<'header' \| 'title' \| 'body' \| 'icon', string>` | - |
 | styles | Semantic structure styles | `Record<'header' \| 'title' \| 'body' \| 'icon', CSSProperties>` | - |
 
@@ -124,5 +142,9 @@ Customize through `theme.components.Collapse` of `ConfigProvider`, or override t
 - It looks like a full-width list: `bordered` renders 0.5px hairlines instead of a rounded border, and the header and content share the container background color by default.
 - `expandIconPlacement` defaults to `end` (arrow on the right), which matches mobile conventions; it defaults to `start` on PC.
 - The `key` returned by `change` / `update:activeKey` keeps its original type (`string | number`) and is not converted to a string.
+- `expandIcon` receives a [CollapsePanelInfo](#collapsepanelinfo) (with `panelKey`), without the `className` / `style` of the panel.
+- `classes` / `styles` only accept objects, not the function form.
+- No `prefixCls`, and `expandIcon` / `classes` / `styles` cannot be configured globally through `ConfigProvider`.
+- `items[]` does not support `headerClass` / `onItemClick` / `id` / `ref` / `role` leaked from rc-collapse: use `classes.header` and the `change` event.
 - A `CollapsePanel` used on its own (outside `Collapse`) maintains its own expanded state.
-- Added `items[].children` as an alias of `content`.
+- Added `items[].children` as an alias of `content`; the deprecated `expandIconPosition` is kept as an alias of `expandIconPlacement` (PC does not have it).

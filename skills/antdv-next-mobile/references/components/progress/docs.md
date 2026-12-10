@@ -24,6 +24,7 @@ The API is aligned with the `Progress` of Antdv Next: `type` (`line` / `circle` 
 | Gradient | demo/gradient.md |
 | Progress bar with success segment | demo/segment.md |
 | Progress bar with steps | demo/steps.md |
+| Circular progress bar with steps | demo/circle-steps.md |
 | Size and info position | demo/size.md |
 
 ## API
@@ -34,16 +35,16 @@ The API is aligned with the `Progress` of Antdv Next: `type` (`line` / `circle` 
 | --- | --- | --- | --- |
 | type | The type | `'line' \| 'circle' \| 'dashboard'` | `'line'` |
 | percent | The completion percentage | `number` | `0` |
-| status | The status, becomes `success` automatically when `percent` reaches 100; `active` only works with `line` | `'normal' \| 'active' \| 'success' \| 'exception'` | - |
+| status | The status, becomes `success` automatically when `percent` (or `success.percent` when it is set) reaches 100; `active` only works with `line` | `'normal' \| 'active' \| 'success' \| 'exception'` | - |
 | showInfo | Whether to display the progress value or the status icon | `boolean` | `true` |
 | format | The template function of the content, the default slot takes precedence | `(percent?: number, successPercent?: number) => VNodeChild` | `percent => percent + '%'` |
-| strokeColor | The color of the progress bar: a solid color, a gradient, or an array of colors for each step in `steps` mode | `string \| string[] \| { from: string, to: string, direction?: string } \| Record<string, string>` | - |
+| strokeColor | The color of the progress bar: a solid color, a gradient, or an array of colors for each step in `steps` mode (gradients are not used in `steps` mode) | `string \| string[] \| { from: string, to: string, direction?: string } \| Record<string, string>` | - |
 | railColor | The color of the unfilled part | `string` | - |
 | strokeLinecap | The style of the progress bar ends | `'round' \| 'butt' \| 'square'` | `'round'` |
 | strokeWidth | Line width: px for `line`, a percentage of the canvas width for `circle` / `dashboard` | `number` | `line`: `8`, others `6` |
 | success | Configs of the successfully finished progress bar | `{ percent?: number, strokeColor?: string }` | - |
 | size | The size. `line`: `[width, height]` (a number means the line thickness); `circle` / `dashboard`: the diameter | `'small' \| 'medium' \| number \| [number \| string, number] \| { width?: number, height?: number }` | `'medium'` |
-| steps | The total number of steps (`line` only) | `number \| { count: number, gap?: number }` | - |
+| steps | The total number of steps. `line` renders equal cells, `circle` / `dashboard` render a segmented ring; `gap` is the space between steps (for a ring, on its 100 × 100 canvas) | `number \| { count: number, gap?: number }` | `gap`: `2` |
 | rounding | The rounding function of the finished steps in `steps` mode | `(step: number) => number` | `Math.round` |
 | percentPosition | Position of the progress value (`line` only): shown inside the progress bar when `type` is `inner` | `{ align?: 'start' \| 'center' \| 'end', type?: 'inner' \| 'outer' }` | `{ align: 'end', type: 'outer' }` |
 | gapDegree | The gap degree of the circle, 0 ~ 295 | `number` | `dashboard`: `75` |
@@ -80,8 +81,12 @@ Customize through `theme.components.Progress` of `ConfigProvider` or by overridi
 
 ## Differences from PC
 
-- When `size` is a number and `type="line"`, it means the line thickness (on PC it applies to both width and height).
-- The gradient of the circular progress bar is implemented with an SVG linear gradient, conic gradients are not supported.
-- When `strokeColor` is an array of multiple colors, the line progress bar renders an evenly divided linear gradient.
-- `steps` is not supported for the circular progress bar yet; the deprecated `width` and `gapPosition` are not supported.
+- When `size` is a number and `type="line"`, it is the line thickness: the bar stays full width and the cells keep their width in `steps` mode (on PC it applies to both width and height).
+- The gradient of the circular progress bar is an SVG linear gradient, conic gradients are not supported; a segmented ring (`steps`) uses solid colors only.
+- When `strokeColor` is an array of multiple colors and `steps` is not set, both the line and the circle render an evenly divided linear gradient (PC uses the first color only).
+- In `steps` mode a `strokeColor` array gives one color per step for the line and the ring, and the last color is repeated when the array is too short (PC falls back to the default color, and its ring only uses the first color).
+- `steps.gap` is optional and also works for the line (PC only uses it for the ring); `rounding` also applies to a segmented ring, which does not draw the `success` segment.
+- A default slot is added for custom progress info content, it takes precedence over `format`.
+- `classes` / `styles` only accept objects: the function form and the global `ConfigProvider` config are not supported.
+- The deprecated `width` and `gapPosition` are not supported, and `'default'` of `size` equals `'medium'`.
 - A small circular progress bar does not show the value in a tooltip on hover, the text is always displayed inside the ring and can be hidden with `showInfo`.

@@ -19,7 +19,7 @@ The API is aligned with `Alert` of Antdv Next: `title` (compatible with the depr
 | Icon | demo/icon.md |
 | Closable | demo/closable.md |
 | Action | demo/action.md |
-| Outlined variant | demo/variant.md |
+| Borderless | demo/variant.md |
 | Banner | demo/banner.md |
 
 ## API
@@ -29,13 +29,13 @@ The API is aligned with `Alert` of Antdv Next: `title` (compatible with the depr
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
 | type | Type of the alert style | `'success' \| 'info' \| 'warning' \| 'error'` | `'info'` (`'warning'` in `banner` mode) |
-| variant | Variant: `filled` has a light background, `outlined` keeps the border only | `'filled' \| 'outlined'` | `'filled'` |
+| variant | Variant: `outlined` has a light background with a border of the same color, `filled` hides the border | `'filled' \| 'outlined'` | `'outlined'` |
 | title | Content of the alert, the same-named slot takes precedence | `VueNode` | - |
 | description | Additional content of the alert, the same-named slot takes precedence | `VueNode` | - |
 | showIcon | Whether to show the icon | `boolean` | `false` (`true` in `banner` mode) |
 | icon | Custom icon, effective when `showIcon` is `true` | `VueNode` | - |
-| closable | Whether to show the close button, a config object is also accepted | `boolean \| { closeIcon?: VueNode, disabled?: boolean, 'aria-label'?: string }` | `false` |
-| closeIcon | Custom close icon, the close button is shown automatically once it is set | `VueNode` | - |
+| closable | Whether to show the close button. A config object is also accepted: its `closeIcon` wins over the `closeIcon` prop, `aria-*` / `data-*` are forwarded to the close button, the `onClose` / `afterClose` callbacks replace the same-named events once set | `boolean \| ({ closeIcon?: VueNode, disabled?: boolean, onClose?: (event?: MouseEvent) => void, afterClose?: () => void } & AriaAttributes)` | `false` |
+| closeIcon | Custom close icon, the close button is shown automatically once it is set; the same-named slot takes precedence | `VueNode` | - |
 | action | Custom action | `VueNode` | - |
 | banner | Whether to show as a top banner: no border, no border radius | `boolean` | `false` |
 | role | The `role` of the root node | `string` | `'alert'` |
@@ -48,8 +48,8 @@ The API is aligned with `Alert` of Antdv Next: `title` (compatible with the depr
 
 | Event | Description | Type |
 | --- | --- | --- |
-| close | Triggered when the close button is clicked | `(event: MouseEvent) => void` |
-| afterClose | Triggered when the close animation ends | `() => void` |
+| close | Triggered when the close button is clicked (not emitted when `closable.onClose` is set) | `(event: MouseEvent) => void` |
+| afterClose | Triggered when the close animation ends (not emitted when `closable.afterClose` is set) | `() => void` |
 
 ### Slots
 
@@ -57,10 +57,19 @@ The API is aligned with `Alert` of Antdv Next: `title` (compatible with the depr
 | --- | --- |
 | default | Content of the alert, same as `title` |
 | title | Content of the alert |
+| message | Deprecated, please use `title` |
 | description | Additional content |
 | icon | Custom icon |
 | action | Custom action |
 | closeIcon | Custom close icon |
+
+### Methods
+
+Available through `ref`.
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | The root DOM node, `undefined` once closed | `HTMLElement \| undefined` |
 
 ## Design Token
 
@@ -85,6 +94,9 @@ Customize through `theme.components.Alert` of `ConfigProvider`, or override the 
 
 - The default slot can be used directly as the title content (`<am-alert>content</am-alert>`).
 - The close button has an enlarged touch area, and press feedback uses `:active`.
-- `Alert.ErrorBoundary` is not provided, and the `mouseenter` / `mouseleave` events are not emitted (native events can be listened to through attrs).
-- The `closable` config object does not support the `onClose` / `afterClose` callbacks, use the `close` / `afterClose` events instead.
+- The `click` / `mouseenter` / `mouseleave` events and the `id` prop are not declared: they land on the root node as native listeners / attrs, so usage is the same.
+- `afterClose` is an event (`@after-close`) instead of a prop; `closable.onClose` / `closable.afterClose` behave as on PC (once set, the matching event is no longer emitted).
+- The `closeIcon` slot wins over `closable.closeIcon` (on PC the config object wins over the slot); the order between props is the same as PC.
+- `classes` / `styles` accept objects only, not the function form.
+- `prefixCls` is not supported and there is no ConfigProvider `alert` config (`successIcon` / `infoIcon` / `warningIcon` / `errorIcon` ...); use the `icon` / `closeIcon` props and CSS variables.
 - Use the mobile-only `NoticeBar` for carousel / scrolling notices.

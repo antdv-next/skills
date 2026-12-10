@@ -28,10 +28,10 @@ The built-in illustrations are drawn entirely with design tokens and adapt to da
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
 | image | Image URL (string) or a custom node, the same-named slot takes precedence; set to `false` to hide the image | `VueNode` | `Empty.PRESENTED_IMAGE_DEFAULT` |
-| description | Custom description content, the same-named slot takes precedence; set to `false` or `null` to hide the description | `VueNode` | Locale text `Empty.description` |
+| description | Custom description content, the same-named slot takes precedence; set to `false`, `''` or `null` to hide the description | `VueNode` | Locale text `Empty.description` |
 | rootClass | Class name of the root node | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'image' \| 'description' \| 'footer', string>` | - |
-| styles | Semantic structure styles, the image size can be set through `styles.image` | `Record<'root' \| 'image' \| 'description' \| 'footer', CSSProperties>` | - |
+| classes | Semantic structure class names: `root` / `image` / `description` / `footer` | `EmptySemanticClassNames` | - |
+| styles | Semantic structure styles: `root` / `image` / `description` / `footer`, the image size can be set through `styles.image` | `EmptySemanticStyles` | - |
 
 ### Slots
 
@@ -40,6 +40,14 @@ The built-in illustrations are drawn entirely with design tokens and adapt to da
 | default | Bottom content, usually action buttons |
 | image | Custom image, takes precedence over the `image` prop |
 | description | Custom description, takes precedence over the `description` prop |
+
+### Methods
+
+Available on the component instance through a `ref`.
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | The root DOM element | `HTMLDivElement \| null` |
 
 ### Built-in images
 
@@ -76,6 +84,10 @@ import { Empty } from '@antdv-next/mobile'
 
 - The built-in illustrations are redrawn for mobile, and all colors come from design tokens (PC computes them from the theme color in JS).
 - `Empty.PRESENTED_IMAGE_DEFAULT` / `Empty.PRESENTED_IMAGE_SIMPLE` are render functions instead of VNodes, the usage stays the same.
-- The deprecated `imageStyle` is not supported, use `styles.image` instead.
-- `image` additionally supports `false`, for a text-only empty state.
+- `image` additionally supports `false`, which removes the image block for a text-only empty state; `''` / `true` show the default illustration (`null` does too, as on PC).
+- `description: null` hides the description (PC falls back to the locale text) and `true` shows the locale text; `false` and `''` hide it as on PC.
+- The image `alt` is the locale text when the description is not a text (PC uses the literal `empty`).
+- `classes` / `styles` accept objects only, not the function form.
+- `prefixCls` is not supported, the class names are always `am-empty`.
+- ConfigProvider has no global `empty` config (default image, class, style ...), use the `--am-empty-*` variables or `theme.components.Empty` instead.
 - The component has its own vertical padding and is horizontally centered in its container.

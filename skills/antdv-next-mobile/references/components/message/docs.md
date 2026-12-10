@@ -67,8 +67,23 @@ The properties of the `config` object are as follows:
 | key | The unique identifier of the message; messages with the same `key` are updated in place | `string \| number` | - |
 | class | Custom CSS class | `string` | - |
 | style | Custom inline style | `CSSProperties` | - |
+| classes | Semantic class names, an object or a function | `MessageSemanticClassNames \| (info: { props }) => MessageSemanticClassNames` | - |
+| styles | Semantic styles, an object or a function | `MessageSemanticStyles \| (info: { props }) => MessageSemanticStyles` | - |
+| pauseOnHover | Whether to pause the timer while the message is touched (or hovered with a mouse) | `boolean` | `true` |
 | onClick | Callback triggered when the message is clicked | `(event: MouseEvent) => void` | - |
 | onClose | Callback triggered when the message is closed | `() => void` | - |
+
+Keys supported by the semantic `classes` / `styles`:
+
+| Key | Description | Element |
+| --- | --- | --- |
+| root | The row of one message | `.am-message-notice` |
+| wrapper | The visible capsule | `.am-message-notice-content` |
+| icon | The icon | `.am-message-icon` |
+| title | The content | `.am-message-text` |
+| list | The holder of all messages, only effective in `message.config` / `useMessage(config)` | `.am-message` |
+
+When both the global config and a message set them, class names are joined and styles are merged per key (the message wins). In the function form, `props` is the message config merged with the global config.
 
 ### Global Methods
 
@@ -95,7 +110,10 @@ message.config({
 | duration | Default time before auto-dismiss, in seconds | `number` | `3` |
 | maxCount | The maximum number of messages shown; when exceeded, the earliest message is closed automatically | `number` | - |
 | getContainer | Returns the mount node of the messages | `() => HTMLElement` | `() => document.body` |
-| appContext | The app context, so that globally registered components can be used in the content | `AppContext` | - |
+| pauseOnHover | Whether to pause the timer while a message is touched (or hovered with a mouse) | `boolean` | `true` |
+| classes | Semantic class names of every message, an object or a function | `MessageSemanticClassNames \| (info: { props }) => MessageSemanticClassNames` | - |
+| styles | Semantic styles of every message, an object or a function | `MessageSemanticStyles \| (info: { props }) => MessageSemanticStyles` | - |
+| appContext | The app context, so that globally registered components can be used in the content (static methods only) | `AppContext` | - |
 
 ### message.useMessage()
 
@@ -116,7 +134,9 @@ const [messageApi, ContextHolder] = message.useMessage()
 </template>
 ```
 
-`useMessage(config)` accepts the same configuration as `message.config` (`top`, `duration`, `maxCount`, `getContainer`), and `messageApi` has the `open`, `success`, `error`, `info`, `warning`, `loading` and `destroy` methods.
+`useMessage(config)` accepts the same configuration as `message.config` (`top`, `duration`, `maxCount`, `getContainer`, `pauseOnHover`, `classes`, `styles`). A `ref` / `computed` works too: changes apply to the messages opened afterwards (holder level options such as `top` and `classes.list` apply immediately). `appContext` only applies to the static methods, since the hook already renders inside the current app. `messageApi` has the `open`, `success`, `error`, `info`, `warning`, `loading` and `destroy` methods.
+
+`useMessage` is also a named export: `import { useMessage } from '@antdv-next/mobile'`.
 
 ## Design Token
 
@@ -139,6 +159,10 @@ Customize through `theme.components.Message` of `ConfigProvider`, or override th
 ## Differences from PC
 
 - Styled as a compact capsule; `top` automatically adds the top safe area (notched screens).
-- Type names carry the component prefix: `MessageArgsProps`, `MessageConfigOptions`, `MessageInstance`, `MessageType`, `MessageNoticeType`.
-- `pauseOnHover` (there is no hover on mobile), the `stack` mode, the `classes` / `styles` semantic configuration, `prefixCls`, `transitionName` and `rtl` (the direction follows `direction` of `ConfigProvider`) are not supported.
-- `message.destroy()` removes messages immediately without triggering `onClose`.
+- Type names carry the component prefix: `MessageArgsProps`, `MessageConfigOptions`, `MessageJointContent`, `MessageTypeOpen`, `MessageInstance`, `MessageApi`, `MessageType`, `MessageNoticeType`, `MessageArgsClassNamesType`, `MessageArgsStylesType`.
+- On mobile `pauseOnHover` means "pause the timer while the message is touched"; hovering with a mouse works as well.
+- The semantic keys of `classes` / `styles` are `root`, `wrapper`, `icon`, `title` and `list`; there is no `listContent` (the holder has no extra wrapper element).
+- Not supported: the `stack` mode (a capsule is one line high, use `maxCount` to limit the count), `prefixCls`, `transitionName` (customize the motion by overriding `.am-message-motion-*`), `rtl` (the direction follows `direction` of `ConfigProvider`) and `appContext` on a single message.
+- `getContainer` must return an `HTMLElement`; `ShadowRoot` is not supported.
+- `ConfigProvider` has no `message` component config and no `ConfigProvider.config({ holderRender })`: the theme and locale of the static methods follow `ConfigProvider.config({ theme, locale })`; use `message.config({ appContext })` or `useMessage` when the app context is needed.
+- Close callbacks: closing by the timer, by the returned close function or by `maxCount` eviction triggers `onClose` and resolves the thenable; `message.destroy()` / `message.destroy(key)` remove messages immediately and only resolve, without `onClose`. On PC only the timer triggers `onClose` and resolves.

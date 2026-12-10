@@ -33,10 +33,10 @@ description: Set the spacing between components.
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| size | The space size. Presets are `small`(8px) / `middle`(16px) / `large`(24px), numbers are in px; the array form is `[horizontal, vertical]` | `Size \| [Size, Size]` (`Size = 'small' \| 'middle' \| 'large' \| number \| string`) | `'small'` |
+| size | The space size. Presets are `small`(8px) / `middle`(16px) / `large`(24px), `medium` is an alias of `middle` (the Antdv Next spelling); numbers are in px; the array form is `[horizontal, vertical]` | `Size \| [Size, Size]` (`Size = 'small' \| 'middle' \| 'medium' \| 'large' \| number \| string`) | `'small'` |
 | orientation | The space direction | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| vertical | Whether vertical, equivalent to `orientation="vertical"` | `boolean` | `false` |
-| direction | Alias of `orientation`, kept for compatibility with Antdv Next | `'horizontal' \| 'vertical'` | - |
+| vertical | Whether vertical; `orientation` takes priority when both are set | `boolean` | - |
+| ~~direction~~ | Deprecated, use `orientation`; has lower priority than `orientation` and `vertical` | `'horizontal' \| 'vertical'` | - |
 | align | Cross-axis alignment, defaults to `center` in the horizontal direction | `'start' \| 'end' \| 'center' \| 'baseline' \| 'stretch'` | - |
 | wrap | Whether to wrap automatically, only works in the horizontal direction | `boolean` | `false` |
 | separator | The separator between children; the same-named slot takes precedence | `VueNode` | - |
@@ -51,10 +51,10 @@ Joins multiple bordered components into one seamless whole. Components that can 
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| size | Size of the members of the group; a member's own `size` takes precedence | `'small' \| 'middle' \| 'large'` | `'middle'` |
+| size | Size of the members of the group; a member's own `size` takes precedence. Follows the outer `Space.Compact`, then `componentSize` of `ConfigProvider` by default | `'small' \| 'middle' \| 'large'` | - |
 | orientation | Orientation | `'horizontal' \| 'vertical'` | `'horizontal'` |
-| vertical | Arrange vertically, equivalent to `orientation="vertical"` | `boolean` | `false` |
-| direction | Alias of `orientation`, for compatibility with Antdv Next | `'horizontal' \| 'vertical'` | - |
+| vertical | Arrange vertically; `orientation` takes priority when both are set | `boolean` | - |
+| ~~direction~~ | Deprecated, use `orientation`; has lower priority than `orientation` and `vertical` | `'horizontal' \| 'vertical'` | - |
 | block | Fit the width of the parent element; inputs and selection fields share the remaining space equally | `boolean` | `false` |
 | rootClass | Class name of the root node | `string` | - |
 
@@ -69,9 +69,10 @@ A prefix / suffix block in a group, used to hold text or an icon.
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| variant | Variant | `'outlined' \| 'filled' \| 'borderless'` | `'outlined'` |
+| variant | Variant | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
+| status | Validation status; `error` / `warning` recolor the border, the text and the filled background. Follows the enclosing `Form.Item` by default | `'error' \| 'warning' \| 'success' \| 'validating' \| ''` | - |
 | size | Size, follows the enclosing `Space.Compact` by default | `'small' \| 'middle' \| 'large'` | - |
-| disabled | Disabled style | `boolean` | `false` |
+| disabled | Disabled style, follows `ConfigProvider` by default | `boolean` | - |
 | rootClass | Class name of the root node | `string` | - |
 
 ### Custom components
@@ -91,8 +92,18 @@ const compact = useCompactItemContext()
 
 | Slot | Description |
 | --- | --- |
-| default | Children. Fragments produced by `v-for` / `<template>` are flattened, and nodes whose `v-if` is false are ignored |
+| default | Children. Fragments produced by `v-for` / `<template>` are flattened, and nodes whose `v-if` is false are ignored; nothing is rendered without a valid child |
 | separator | Custom separator, takes precedence over the `separator` prop |
+
+`Space.Compact` and `Space.Addon` only have a `default` slot: the members of the group (fragments are flattened too, nothing is rendered without a valid member) and the content of the block.
+
+### Methods
+
+`Space.Compact` exposes through `ref`:
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | The root element, `null` while the group has no members (not rendered) | `HTMLDivElement \| null` |
 
 ## Design Token
 
@@ -104,8 +115,9 @@ const compact = useCompactItemContext()
 
 ## Differences from PC
 
-- Adds the `block` prop, which fits the width of the parent element; commonly used for full-row buttons arranged vertically.
-- `size` additionally supports a CSS length as a string.
-- `Space.Compact` additionally supports fields sharing the width equally with `block`; `Space.Addon` adds `variant`.
-- In `Space.Compact`, the stepper mode of `InputNumber` adds borders to the plus / minus buttons to align the seams.
-- `size` does not follow `componentSize` of `ConfigProvider`.
+- `Space` adds the `block` prop, which fits the width of the parent element; commonly used for full-row buttons arranged vertically.
+- `size` additionally supports a CSS length as a string; numbers are design units that scale with `--am-unit`. The preset keeps this library's name `middle`, and the PC name `medium` is accepted too.
+- `Space.Addon` adds `size` (follows the enclosing `Space.Compact` by default), and its `status` also follows the enclosing `Form.Item` by default.
+- `block` on `Space.Compact` makes inputs and selection fields share the remaining width equally; the stepper mode of `InputNumber` inside it adds borders to the plus / minus buttons to align the seams.
+- `useCompactItemContext` is exported so that custom components can take part in a group.
+- The `space` config of `ConfigProvider` (global `size` / `classes` / `styles`) is not supported, use the design tokens for a global gap; `classes` / `styles` only accept objects; `prefixCls` is not supported.

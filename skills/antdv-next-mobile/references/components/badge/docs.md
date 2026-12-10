@@ -32,15 +32,15 @@ description: Small numerical value or status descriptor at the top-right corner 
 | dot | Show a small red dot instead of the number | `boolean` | `false` |
 | overflowCount | The max count to show | `number` | `99` |
 | showZero | Whether to show the badge when the count is 0 | `boolean` | `false` |
-| offset | Offset of the badge, `[right, down]`; numbers are in px | `[number \| string, number \| string]` | - |
+| offset | Offset of the badge, `[right, down]`; numbers are in px. Takes effect when content is wrapped | `[number \| string, number \| string]` | - |
 | color | Custom badge color, supports preset color names and any CSS color | `string` | - |
 | status | Render the badge as a status dot | `'success' \| 'processing' \| 'default' \| 'error' \| 'warning'` | - |
 | text | Text next to the status dot. Takes effect when `status` or `color` is set and no content is wrapped; the same-named slot takes precedence | `VueNode` | - |
-| size | Size of the badge, takes effect when `count` is set | `'default' \| 'small'` | `'default'` |
+| size | Size of the badge, takes effect when `count` is set. `'medium'` equals `'middle'`; `'default'` is a deprecated alias | `'small' \| 'middle' \| 'medium' \| 'default'` | - |
 | title | Native `title` of the badge; set to `null` or `false` to remove it | `string \| null \| false` | `count` |
 | rootClass | Class name of the root element | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'indicator', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'indicator', CSSProperties>` | - |
+| classes | Semantic structure class names | `BadgeSemanticClassNames` (`{ root?: string, indicator?: string }`) | - |
+| styles | Semantic structure styles | `BadgeSemanticStyles` (`{ root?: CSSProperties, indicator?: CSSProperties }`) | - |
 
 Preset color names: `pink` `red` `yellow` `orange` `cyan` `green` `blue` `purple` `geekblue` `magenta` `volcano` `gold` `lime`.
 
@@ -52,6 +52,14 @@ Preset color names: `pink` `red` `yellow` `orange` `cyan` `green` `blue` `purple
 | count | Custom badge content, takes precedence over the `count` prop |
 | text | Custom text of the status dot, takes precedence over the `text` prop |
 
+### Badge Methods
+
+Available through `ref` (type `BadgeRef`).
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | The root element | `HTMLElement \| null` |
+
 ### Badge.Ribbon Props
 
 Use `<am-badge-ribbon>` in templates.
@@ -62,8 +70,8 @@ Use `<am-badge-ribbon>` in templates.
 | color | Ribbon color, supports preset color names and any CSS color | `string` | Primary color |
 | placement | Placement of the ribbon | `'start' \| 'end'` | `'end'` |
 | rootClass | Class name of the root element | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'indicator' \| 'content', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'indicator' \| 'content', CSSProperties>` | - |
+| classes | Semantic structure class names | `BadgeRibbonSemanticClassNames` (`root` / `indicator` / `content`, all optional, `string`) | - |
+| styles | Semantic structure styles | `BadgeRibbonSemanticStyles` (`root` / `indicator` / `content`, all optional, `CSSProperties`) | - |
 
 ### Badge.Ribbon Slots
 
@@ -71,6 +79,14 @@ Use `<am-badge-ribbon>` in templates.
 | --- | --- |
 | default | The content wrapped by the ribbon |
 | text | Content of the ribbon, takes precedence over the `text` prop |
+
+### Badge.Ribbon Methods
+
+Available through `ref` (type `BadgeRibbonRef`).
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | The root element (the wrapper of the ribbon) | `HTMLElement \| null` |
 
 ## Design Token
 
@@ -91,8 +107,12 @@ Use `<am-badge-ribbon>` in templates.
 
 ## Differences from PC
 
-- There is no per-digit rolling animation when the number changes, only a zoom animation when the badge appears / disappears.
+- There is no per-digit rolling animation when the number changes (no ScrollNumber), only a zoom animation when the badge appears / disappears.
 - When content is wrapped and only `status` / `color` is set (no `count`), it is shown directly as a small dot in that color.
 - A string `count` can be shown as is (e.g. `new`, `hot`).
-- `scrollNumberPrefixCls` is not supported; `classes` / `styles` only support the object form.
+- `text` only renders in status dot mode (`status` / `color` set and no wrapped content), never next to a count badge.
+- `offset` only takes effect when content is wrapped; string offsets keep their unit and numbers scale with the design unit.
+- Passthrough attributes such as `class` / `style` all land on the root element (on PC `style` goes to the badge / ribbon element); use `styles.indicator` for that.
+- `classes` / `styles` of Badge and Badge.Ribbon only support the object form and cannot be set through ConfigProvider.
+- `prefixCls` and `scrollNumberPrefixCls` are not supported; the class prefix is always `am-`.
 - More compact default sizes: the count badge is 18px high and the red dot is 8px.

@@ -15,6 +15,8 @@ The API is aligned with the `Slider` of Antdv Next and optimized for touch: a la
 | --- | --- |
 | Basic usage | demo/basic.md |
 | Range | demo/range.md |
+| Draggable track | demo/draggable-track.md |
+| Start point | demo/start-point.md |
 | Step and dots | demo/step.md |
 | Marks | demo/marks.md |
 | Value tooltip | demo/tooltip.md |
@@ -29,12 +31,13 @@ The API is aligned with the `Slider` of Antdv Next and optimized for touch: a la
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| value | The current value, `[number, number]` when `range`, supports `v-model:value` | `number \| [number, number]` | - |
+| value | The current value, `[number, number]` when `range` (at most two handles), supports `v-model:value` | `number \| [number, number]` | - |
 | defaultValue | The initial value | `number \| [number, number]` | `0 \| [0, 0]` |
 | min | The minimum value | `number` | `0` |
 | max | The maximum value | `number` | `100` |
 | step | The step, must be greater than 0. It can be set to `null` when `marks` is not empty, then the only selectable values are `marks`, `min` and `max` | `number \| null` | `1` |
-| range | Dual handle mode | `boolean` | `false` |
+| range | Dual handle mode; an object enables it as well and configures the draggable track | `boolean` \| [RangeConfig](#rangeconfig) | `false` |
+| startPoint | The start value of the selected track in single handle mode | `number` | `min` |
 | disabled | Disabled state | `boolean` | `false` |
 | marks | Tick marks, the key must be a `number` within the closed interval [min, max], each label can be styled individually | `Record<number, VueNode \| { style?: CSSProperties, label?: VueNode }>` | - |
 | dots | Whether to show a dot for each step | `boolean` | `false` |
@@ -45,10 +48,20 @@ The API is aligned with the `Slider` of Antdv Next and optimized for touch: a la
 | keyboard | Support operating the handle with the keyboard (arrow keys, Home, End) | `boolean` | `true` |
 | tooltip | Value tooltip config | [TooltipConfig](#tooltipconfig) | - |
 | id | The id of the first handle, set automatically inside `Form.Item` | `string` | - |
-| ariaLabelForHandle | The `aria-label` of the handle | `string \| string[]` | - |
+| ariaLabelForHandle | The `aria-label` of the handle, an array maps to the handles in order | `string \| string[]` | - |
+| ariaLabelledByForHandle | The `aria-labelledby` of the handle | `string \| string[]` | - |
+| ariaDescribedByForHandle | The `aria-describedby` of the handle | `string \| string[]` | - |
+| ariaRequired | The `aria-required` of the handle | `boolean` | - |
+| ariaValueTextFormatterForHandle | Returns the `aria-valuetext` of the handle, so screen readers announce the formatted value | `((value: number) => string) \| ((value: number) => string)[]` | - |
 | rootClass | Class name of the root node | `string` | - |
 | classes | Semantic structure class names | `Record<'root' \| 'rail' \| 'track' \| 'handle', string>` | - |
 | styles | Semantic structure styles | `Record<'root' \| 'rail' \| 'track' \| 'handle', CSSProperties>` | - |
+
+### RangeConfig
+
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| draggableTrack | Press the track between the two handles to drag both of them together, keeping their distance; has no effect when `included` is `false` | `boolean` | `false` |
 
 ### TooltipConfig
 
@@ -99,10 +112,10 @@ Customize through `theme.components.Slider` of `ConfigProvider` or by overriding
 
 ## Differences from PC
 
-- `tooltip` is simplified to a value tooltip: only `open` and `formatter` are supported, it is only shown while dragging by default (shown on hover on PC), and `placement`, `getPopupContainer`, `autoAdjustOverflow` are not supported.
-- `range` only supports `boolean`, RangeConfig such as `draggableTrack` and `editable` is not supported; the two handles can cross each other.
+- `tooltip` is simplified to a value tooltip: only `open` and `formatter` are supported, it is only shown while dragging by default (shown on hover / focus on PC), and popup positioning props such as `placement`, `getPopupContainer`, `autoAdjustOverflow` are not supported.
+- At most two handles: the RangeConfig of `range` only supports `draggableTrack`, not `editable`, `minCount`, `maxCount`; only the first two items of a longer `value` are used. The two handles can cross each other.
 - `disabled` only supports `boolean`, the `boolean[]` form that disables handles individually is not supported.
-- `classes` / `styles` only support the object form, the semantic parts are `root`, `rail`, `track`, `handle` (there is no `tracks`).
-- Adds the `handle` slot for customizing the handle content, and the `focus` / `blur` events.
-- `autoFocus`, `tabIndex` and aria passthrough props other than `ariaLabelForHandle` are not supported.
-- Tapping anywhere on the rail makes the nearest handle jump to that position and it can then keep being dragged; pressing directly on a handle does not make it jump.
+- `classes` / `styles` only support the object form, the semantic parts are `root`, `rail`, `track`, `handle` (there is a single track, so no `tracks`).
+- `autoFocus`, `tabIndex`, `prefixCls` and the deprecated `handleStyle` / `trackStyle` / `railStyle` (use `styles`) are not supported.
+- Adds the `handle` slot for customizing the handle content; `focus` / `blur` are declared events (passed through attrs on PC).
+- Tapping anywhere on the rail makes the nearest handle jump to that position and it can then keep being dragged; pressing directly on a handle does not make it jump. With `draggableTrack`, pressing between the two handles drags the whole track instead.

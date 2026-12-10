@@ -31,7 +31,7 @@ description: Renders only the list items near the visible area, so even tens of 
 | height | Height of the scroll container. When not set, the container grows with its content, in which case set `height` / `max-height` through CSS | `number \| string` | - |
 | itemHeight | Item height (px). The exact height when `fixed`, otherwise the estimated height before measuring | `number` | `44` |
 | itemKey | Field name of the unique `key` of an item, or a function that returns the `key` | `string \| ((item: any, index: number) => string \| number)` | Index |
-| virtual | Whether to enable virtual scrolling. Renders all items when `false`, the DOM structure and API stay the same | `boolean` | `true` |
+| virtual | Whether to enable virtual scrolling. Renders all items when `false`, the DOM structure and API stay the same. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `true` |
 | fixed | All items have a height equal to `itemHeight`: measuring is skipped, the cheapest mode | `boolean` | `false` |
 | overscan | Number of extra items rendered before and after the visible area | `number` | `4` |
 | component | Tag of the inner element that wraps the items | `string` | `'div'` |

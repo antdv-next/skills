@@ -35,19 +35,21 @@ The API is aligned with `Popover` of Antdv Next and adapted to touch screens: ta
 | trigger | Trigger mode. With `manual` it can only be controlled through `open` or the instance methods | `'click' \| 'manual'` | `'click'` |
 | arrow | Whether to show the arrow | `boolean` | `true` |
 | mode | Color mode | `'light' \| 'dark'` | `'light'` |
-| color | Custom background color | `string` | - |
+| color | Custom background color (any CSS color). The text color follows `mode` | `string` | - |
 | autoAdjustOverflow | Flip to the opposite side when there is not enough space, and shift along the edge to stay within the screen | `boolean` | `true` |
 | closeOnClickAway | Whether to close when the area outside the popover is touched | `boolean` | `true` |
 | destroyOnHidden | Destroy the content after closing | `boolean` | `false` |
-| getPopupContainer | Parent node the popup is rendered into, `body` by default | `(triggerNode: HTMLElement) => HTMLElement` | `() => document.body` |
+| getPopupContainer | Parent node the popup is rendered into. When unset it falls back to `getPopupContainer` of `ConfigProvider`, then to `body` | `(triggerNode: HTMLElement) => HTMLElement` | - |
 | zIndex | The `z-index` of the popup | `number` | Auto-incremented |
 | actions | Menu mode: render a group of actions instead of `title` / `content` | [PopoverAction](#popoveraction)[] | - |
 | closeOnAction | Whether to close after an action is clicked | `boolean` | `true` |
 | rootClass | Class name of the popup root node | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'container' \| 'arrow' \| 'title' \| 'content', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'container' \| 'arrow' \| 'title' \| 'content', CSSProperties>` | - |
+| classes | Semantic structure class names | `Partial<Record<'root' \| 'container' \| 'arrow' \| 'title' \| 'content', string>>` | - |
+| styles | Semantic structure styles | `Partial<Record<'root' \| 'container' \| 'arrow' \| 'title' \| 'content', CSSProperties>>` | - |
 
 Fallthrough attributes such as `class` and `style` are applied to the `.am-popover-trigger` node which wraps the trigger element.
+
+As on PC, no empty bubble is shown when `title`, `content` (including the same-named slots) and `actions` are all empty: tapping the trigger or calling `show()` changes nothing and emits neither `update:open` nor `openChange` (controlled or not). A controlled `open` of `true` with empty content renders no bubble; it appears once content arrives.
 
 ### Events
 
@@ -55,6 +57,7 @@ Fallthrough attributes such as `class` and `style` are applied to the `.am-popov
 | --- | --- | --- |
 | update:open | The visible state changed | `(open: boolean) => void` |
 | openChange | Callback when the visibility changes | `(open: boolean) => void` |
+| afterOpenChange | Triggered after the show / hide animation has finished | `(open: boolean) => void` |
 | action | Triggered when a menu action is clicked, disabled items do not trigger it | `(action: PopoverAction, index: number) => void` |
 
 ### Slots
@@ -71,7 +74,10 @@ Fallthrough attributes such as `class` and `style` are applied to the `.am-popov
 | --- | --- | --- |
 | show | Show the popover | `() => void` |
 | hide | Hide the popover | `() => void` |
-| updatePosition | Recalculate the position (call it after the trigger element moved or the content size changed) | `() => void` |
+| forceAlign | Recalculate the position (call it after the trigger element moved or the content size changed) | `() => void` |
+| updatePosition | Alias of `forceAlign` | `() => void` |
+| nativeElement | The `.am-popover-trigger` node wrapping the trigger element (not the child itself) | `HTMLElement \| undefined` |
+| popupElement | The popup root node `.am-popover`, `undefined` before the first open (and after it was destroyed by `destroyOnHidden`) | `HTMLElement \| undefined` |
 
 ### PopoverAction
 
@@ -106,8 +112,13 @@ Customize through `theme.components.Popover` of `ConfigProvider`, or override th
 
 ## Differences from PC
 
-- `trigger` only supports `'click'` (default) and `'manual'`; `hover`, `focus` and `contextMenu` are not supported. Touching the area outside the popup closes it automatically.
-- The trigger element is wrapped in an `inline-block` `.am-popover-trigger` node (PC clones the child node directly).
-- `arrow` only supports a boolean, `{ pointAtCenter }` is not supported.
-- Added `mode` (dark mode), `closeOnClickAway`, `actions` / `closeOnAction` (menu mode) and the `action` event, as well as the `show`, `hide` and `updatePosition` instance methods.
-- Props inherited from Tooltip such as `mouseEnterDelay`, `mouseLeaveDelay`, `align`, `fresh` and `overlayClassName` are not supported; `classes` / `styles` only support the object form.
+- `trigger` only supports `'click'` (default) and `'manual'`; `hover`, `focus`, `contextMenu` and the array form are not supported. Touching the area outside the popup closes it; there is no ESC close and `openChange` has no second event argument.
+- The trigger element is always wrapped in an `inline-block` `.am-popover-trigger` node (PC clones the child node directly); fallthrough attributes and `nativeElement` both refer to that node. It gets the fixed `am-popover-trigger-open` class while open, `openClass` is not supported.
+- `arrow` only supports a boolean. The arrow always points at the trigger, `{ pointAtCenter }` is not supported.
+- `autoAdjustOverflow` only supports a boolean, `{ adjustX, adjustY }` is not supported.
+- `color` only sets the background: preset names (`pink`, `geekblue` ...) are not supported and the text color is not adapted automatically, combine it with `mode="dark"`.
+- `classes` / `styles` only support the object form, not the function form.
+- `afterOpenChange` is an event instead of a prop.
+- Added `mode` (dark mode), `closeOnClickAway`, `actions` / `closeOnAction` (menu mode) and the `action` event, as well as the `show`, `hide` and `updatePosition` (alias of `forceAlign`) instance methods. A non-empty `actions` also counts as content.
+- Props inherited from Tooltip such as `mouseEnterDelay`, `mouseLeaveDelay`, `align`, `builtinPlacements`, `fresh`, `motion`, `unique`, `prefixCls`, `getTooltipContainer` and `overlayClassName` are not supported.
+- There is no global `popover` config on `ConfigProvider`; only `getPopupContainer` and the theme are read from it.

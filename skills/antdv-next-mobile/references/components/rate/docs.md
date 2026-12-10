@@ -35,13 +35,15 @@ The API is aligned with `Rate` of Antdv Next. On mobile, besides tapping, you ca
 | allowHalf | Whether to allow half selection | `boolean` | `false` |
 | allowClear | Whether to allow clearing by clicking again (swiping beyond the first star clears as well) | `boolean` | `true` |
 | disabled | Read only, unable to interact | `boolean` | `false` |
-| character | Custom character, the same-named slot takes precedence | `VueNode \| ((ctx: { index: number, value: number }) => VueNode)` | `<StarFilled />` |
-| size | Size of the stars | `'small' \| 'middle' \| 'large'` | `'middle'` |
+| character | Custom character, the same-named slot takes precedence | `VueNode \| ((ctx: RateCharacterContext) => VueNode)` | `<StarFilled />` |
+| size | Size of the stars, `'medium'` (the PC spelling) equals `'middle'` | `'small' \| 'middle' \| 'medium' \| 'large'` | `'middle'` |
 | keyboard | Support using the left and right arrow keys | `boolean` | `true` |
+| autoFocus | Get focus when mounted, ignored when disabled | `boolean` | `false` |
+| tabIndex | Tab order of the root node, always `-1` when disabled | `number \| string` | `0` |
 | id | Id of the root node, set automatically inside `Form.Item` | `string` | - |
 | rootClass | Class name of the root node | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'star', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'star', CSSProperties>` | - |
+| classes | Semantic structure class names | `Partial<Record<'root' \| 'star', string>>` | - |
+| styles | Semantic structure styles | `Partial<Record<'root' \| 'star', CSSProperties>>` | - |
 
 ### Events
 
@@ -57,7 +59,9 @@ The API is aligned with `Rate` of Antdv Next. On mobile, besides tapping, you ca
 
 | Slot | Description | Params |
 | --- | --- | --- |
-| character | Custom character, takes precedence over the `character` prop | `{ index: number, value: number }` |
+| character | Custom character, takes precedence over the `character` prop | `RateCharacterContext` |
+
+`RateCharacterContext`: `{ index: number, value: number, count: number, allowHalf: boolean, disabled: boolean }`, where `disabled` is the disabled state merged with `ConfigProvider`.
 
 ### Methods
 
@@ -79,9 +83,11 @@ Customize through `theme.components.Rate` of `ConfigProvider`, or override the C
 
 ## Differences from PC
 
-- Added rating by touch swipe: press and swipe left or right to change the value continuously, vertical swipes do not block the page scroll.
+- Added rating by touch swipe: press and swipe left or right to change the value continuously (`change` fires on every step), vertical swipes do not block the page scroll.
 - `tooltips` is not supported (there is no hover on mobile), render the helper text yourself by following the "Helper text" example.
-- There are no `hoverChange` and `mouseleave` events.
-- The function argument of `character` is `{ index, value }`, and a same-named `character` slot is added.
-- `size` takes `'small' | 'middle' | 'large'`, consistent with the other components of this library.
+- There are no `hoverChange` and `mouseleave` events (there is no hover preview state).
+- The function argument of `character` is `{ index, value, count, allowHalf, disabled }`: compared with PC it adds `allowHalf` and leaves out the internal `prefixCls`; a same-named `character` slot is added.
+- Added semantic `classes` / `styles` (`root`, `star`), PC only has `rootClass`.
+- The default `size` is spelled `'middle'` (consistent with the other components of this library), the PC value `'medium'` is accepted as well.
+- `keyboard` handles the left and right arrow keys only; the stars themselves are not focusable and do not respond to Enter (on PC every star can be reached with Tab and selected with Enter).
 - The default star size is larger (24px), and the touch area of each star is enlarged.

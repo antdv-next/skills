@@ -40,12 +40,12 @@ The API is aligned with `Tour` of Antdv Next and adapted to phones: the panel wi
 | scrollIntoViewOptions | Whether to scroll the current target into view, or the options passed to `scrollIntoView` | `boolean \| ScrollIntoViewOptions` | `true` (`{ block: 'center', inline: 'center' }`) |
 | indicatorsRender | Custom indicators, the same-named slot wins | `(current: number, total: number) => VNodeChild` | - |
 | actionsRender | Custom actions, `originNode` is the default previous / next buttons, the same-named slot wins | `(originNode: VNode, info: { current: number, total: number }) => VNodeChild` | - |
-| closable | Whether to show the close button, or `{ closeIcon }` | `boolean \| { closeIcon?: VueNode }` | `true` |
+| closable | Whether to show the close button, or `{ closeIcon }`; `aria-*` / `data-*` / `role` keys of the config are forwarded to the close button | `boolean \| ({ closeIcon?: VueNode } & AriaAttributes & DataAttributes)` | `true` |
 | closeIcon | Custom close icon, `false` hides the close button, the same-named slot wins | `VueNode` | - |
 | keyboard | Whether to enable keyboard behaviour (external keyboards: ESC closes, left / right arrow keys switch steps) | `boolean` | `true` |
 | lockScroll | Whether to lock page scroll while the mask is shown | `boolean` | `true` |
 | zIndex | The z-index of the tour | `number` | auto increment |
-| getPopupContainer | The mount node of the tour layer, body by default; `false` renders in place | `((node: HTMLElement) => HTMLElement) \| false` | `() => document.body` |
+| getPopupContainer | The mount node of the tour layer, body by default; `false` renders in place. When unset, `getPopupContainer` of `ConfigProvider` is used (called without a node) | `((node: HTMLElement) => HTMLElement) \| false` | `() => document.body` |
 | rootClass | Class name of the layer root | `string` | - |
 | classes | Semantic class names | `Record<'root' \| 'mask' \| 'section' \| 'close' \| 'cover' \| 'header' \| 'title' \| 'description' \| 'footer' \| 'indicators' \| 'indicator' \| 'actions', string>` | - |
 | styles | Semantic styles | `Record<'root' \| 'mask' \| 'section' \| 'close' \| 'cover' \| 'header' \| 'title' \| 'description' \| 'footer' \| 'indicators' \| 'indicator' \| 'actions', CSSProperties>` | - |
@@ -87,7 +87,7 @@ Fallthrough attributes such as `class` and `style` are applied to the layer root
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| target | The element the panel points at: an element, a component instance, a `ref` of them, or a function returning them; the panel is centered on the screen when empty | `HTMLElement \| Ref<HTMLElement> \| (() => HTMLElement) \| null` | - |
+| target | The element the panel points at: an element, a component instance, a `ref` of them, or a function returning them; the panel is centered on the screen when empty | [TourTarget](#tourtarget) | - |
 | title | Title | `VueNode` | - |
 | description | Description | `VueNode` | - |
 | cover | Displayed image or video | `VueNode` | - |
@@ -95,15 +95,23 @@ Fallthrough attributes such as `class` and `style` are applied to the layer root
 | arrow | Whether to show the arrow | `boolean \| { pointAtCenter: boolean }` | `true` |
 | mask | Whether to enable the mask, follows `mask` of Tour by default | `boolean \| { style?: CSSProperties; color?: string }` | `true` |
 | type | Type, affects the background color and the text color | `'default' \| 'primary'` | `'default'` |
-| nextButtonProps | Props of the next button | `{ children?: VueNode; onClick?: (e: MouseEvent) => void; class?: string; style?: CSSProperties }` | - |
-| prevButtonProps | Props of the previous button | `{ children?: VueNode; onClick?: (e: MouseEvent) => void; class?: string; style?: CSSProperties }` | - |
+| nextButtonProps | Props of the next button, the other [Button](../button/docs.md) props (`disabled`, `loading`, `danger`, `icon` ...) are forwarded to the button | `{ children?: VueNode; onClick?: (e: MouseEvent) => void; class?: string; style?: StyleValue } & ButtonProps` | - |
+| prevButtonProps | Props of the previous button, the other [Button](../button/docs.md) props are forwarded to the button | `{ children?: VueNode; onClick?: (e: MouseEvent) => void; class?: string; style?: StyleValue } & ButtonProps` | - |
 | scrollIntoViewOptions | Whether to scroll the target into view, follows `scrollIntoViewOptions` of Tour by default | `boolean \| ScrollIntoViewOptions` | `true` |
-| closable | Whether to show the close button, follows Tour by default | `boolean \| { closeIcon?: VueNode }` | - |
+| closable | Whether to show the close button, follows Tour by default; the object form is the same as `closable` of Tour | `boolean \| ({ closeIcon?: VueNode } & AriaAttributes & DataAttributes)` | - |
 | closeIcon | Custom close icon, `false` hides it | `VueNode` | - |
 | class | Class name of the panel of this step | `string` | - |
 | style | Style of the panel of this step | `CSSProperties` | - |
 | classes | Semantic class names of this step, win over `classes` of Tour | Same as `classes` of Tour | - |
 | styles | Semantic styles of this step, win over `styles` of Tour | Same as `styles` of Tour | - |
+
+### TourTarget
+
+```ts
+// an element, or a component instance (its root element is used)
+type TourTargetElement = HTMLElement | ComponentPublicInstance | null | undefined
+type TourTarget = TourTargetElement | Ref<TourTargetElement> | (() => TourTargetElement)
+```
 
 ## Design Token
 
@@ -140,10 +148,11 @@ A panel with `type="primary"` (`.am-tour-primary`) switches the background, text
 - `{ pointAtCenter }` of `arrow` only exists for type compatibility: the arrow always points at the center of the target.
 - Page scroll is locked while the mask is shown and a `lockScroll` prop was added; with `mask` set to `false` the page can be scrolled and used normally (PC still intercepts page clicks on steps without a `target`).
 - `disabledInteraction` only blocks taps inside the highlighted area, and also works with `mask` set to `false`.
-- Buttons are small `Button`s with the touch target extended to 40px; with `type="primary"` the next button is inverted (white background, primary text) and the previous button is a ghost button.
+- Buttons are small `Button`s with the touch target extended to 40px; with `type="primary"` the next button stays a `type="primary"` `Button` that is inverted by css (white background, primary text; `type="default"` on PC) and the previous button is a ghost button.
 - Slot params are objects: `{ current, total }` for `indicatorsRender` and `{ originNode, current, total }` for `actionsRender` (positional arguments on PC); `originNode` is a single VNode.
 - Slots win over props: when `titleRender` / `descriptionRender` / `coverRender` render something, they win over `title` / `description` / `cover` of the step (on PC the step props win). A `closeIcon` slot was added.
-- The tour is closed when `open` is not passed, open it through `open` / `defaultOpen`; the `defaultOpen`, `defaultCurrent` and `closable` props and the `updatePosition` method were added.
+- The tour is closed when `open` is not passed, open it through `open` / `defaultOpen`; the `defaultOpen` and `defaultCurrent` props and the `updatePosition` method were added; `zIndex` auto increments when it is not passed (`1001` on PC).
 - The layer is destroyed once it is closed; the highlighted area and the panel move with an animation when the step changes, and without one while the page scrolls so they stay in place.
-- The `popupAlign` event, `builtinPlacements`, `animated` and `prefixCls` are not supported, `classes` / `styles` only support the object form; `closeIcon` cannot be configured globally through ConfigProvider yet.
+- The `popupAlign` event, `builtinPlacements`, `animated` and `prefixCls` are not supported, `classes` / `styles` only support the object form; `closeIcon` / `classes` / `styles` cannot be configured globally through ConfigProvider yet.
+- `target` also accepts a component instance; the `closable` config forwards `data-*` in addition to `aria-*` / `role`.
 - The locale keys are `Tour.next` / `Tour.prev` / `Tour.finish` (`Next` / `Previous` / `Finish` on PC).

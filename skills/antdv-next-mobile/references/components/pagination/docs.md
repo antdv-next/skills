@@ -31,18 +31,21 @@ The API is aligned with `Pagination` of Antdv Next (`current`, `total`, `pageSiz
 | defaultCurrent | Default current page number | `number` | `1` |
 | total | Total number of data items | `number` | `0` |
 | pageSize | Number of data items per page | `number` | `10` |
-| simple | Simple mode: previous / next buttons with `current page / total pages` in the middle | `boolean` | `false` |
-| disabled | Disable pagination | `boolean` | `false` |
+| simple | Simple mode: previous / next buttons with `current page / total pages` in the middle. `{ readOnly }` is accepted for PC compatibility, the mobile pager is always read-only | `boolean \| { readOnly?: boolean }` | `false` |
+| disabled | Disable pagination; inherits `disabled` of `ConfigProvider` when unset | `boolean` | - |
 | size | Size | `'small' \| 'middle' \| 'large'` | `'middle'` |
+| align | Alignment, centered when unset; in `simple` mode the buttons always sit at both ends, so it only affects the total text | `'start' \| 'center' \| 'end'` | - |
 | showLessItems | Show fewer page items (the pages adjacent to the current page are not shown) | `boolean` | `false` |
 | hideOnSinglePage | Whether to hide the pager when there is only one page | `boolean` | `false` |
 | showTotal | To display the total number and the current range | `(total: number, range: [number, number]) => VueNode` | - |
 | itemRender | Customize the content of the page items, previous and next | `(page: number, type: 'page' \| 'prev' \| 'next' \| 'jump-prev' \| 'jump-next', element: VueNode) => VueNode` | - |
 | prevIcon | Custom previous icon | `VueNode` | - |
 | nextIcon | Custom next icon | `VueNode` | - |
+| jumpPrevIcon | Custom jump-backward (ellipsis) icon | `VueNode` | - |
+| jumpNextIcon | Custom jump-forward (ellipsis) icon | `VueNode` | - |
 | rootClass | Class name of the root node | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'item', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'item', CSSProperties>` | - |
+| classes | Semantic structure class names | `PaginationSemanticClassNames` (`{ root?: string, item?: string }`) | - |
+| styles | Semantic structure styles | `PaginationSemanticStyles` (`{ root?: CSSProperties, item?: CSSProperties }`) | - |
 
 ### Events
 
@@ -57,8 +60,10 @@ The API is aligned with `Pagination` of Antdv Next (`current`, `total`, `pageSiz
 | --- | --- | --- |
 | itemRender | Customize the page item content, takes precedence over the `itemRender` prop | `{ page: number, type: 'page' \| 'prev' \| 'next' \| 'jump-prev' \| 'jump-next', element: VueNode }` |
 | showTotal | Customize the total display, takes precedence over the `showTotal` prop | `{ total: number, range: [number, number] }` |
-| prevIcon | Custom previous icon | - |
-| nextIcon | Custom next icon | - |
+| prevIcon | Custom previous icon, takes precedence over the `prevIcon` prop | - |
+| nextIcon | Custom next icon, takes precedence over the `nextIcon` prop | - |
+| jumpPrevIcon | Custom jump-backward icon, takes precedence over the `jumpPrevIcon` prop | - |
+| jumpNextIcon | Custom jump-forward icon, takes precedence over the `jumpNextIcon` prop | - |
 
 ## Design Token
 
@@ -79,7 +84,10 @@ Customize through `theme.components.Pagination` of `ConfigProvider`, or by overr
 
 ## Differences from PC
 
-- At most 7 page items are shown at once (including ellipses); tapping an ellipsis jumps 5 pages backward / forward (3 pages with `showLessItems`).
-- The `simple` mode is a button layout of "previous / current page / total pages / next"; the texts come from `locale.Pagination`, and there is no input for jumping to a page.
-- `showSizeChanger`, `pageSizeOptions`, `showQuickJumper`, `showTitle`, `responsive`, `align`, `components` and the `showSizeChange` and `update:pageSize` events are not supported.
-- `jumpPrevIcon` / `jumpNextIcon` and `defaultPageSize` are not supported; the current page uses a solid style and there is no hover state.
+- At most 7 page items are shown at once (including ellipses); tapping an ellipsis jumps 5 pages backward / forward (3 pages with `showLessItems`). The ellipsis does not turn into a double arrow on hover, and the current page uses a solid style.
+- The pager is centered when `align` is unset (PC: start).
+- The `simple` mode is a button layout of "previous / current page / total pages / next" and is always read-only: `{ readOnly }` is accepted but has no effect, and there is no input for jumping to a page.
+- There is no page size changer (no room on a narrow screen; mobile lists use a fixed page size or load more): `showSizeChanger`, `pageSizeOptions`, `totalBoundaryShowSizeChanger`, `components`, `selectComponentClass`, `defaultPageSize` (use `pageSize`) and the `showSizeChange` / `update:pageSize` events are not supported; `change` has no third `info` argument.
+- `showQuickJumper`, `showTitle` (native title tooltips need hover) and `responsive` (the layout is always the narrow one) are not supported.
+- There is no `locale` prop: the texts come from `Pagination.prev` / `Pagination.next` of the `ConfigProvider` locale, and can be replaced per instance with `prevIcon` / `nextIcon`.
+- `classes` / `styles` only accept the object form, not the function form; `size` is `'small' | 'middle' | 'large'` (PC: `medium`).

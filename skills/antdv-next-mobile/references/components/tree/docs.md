@@ -22,6 +22,7 @@ The API is aligned with `Tree` of Antdv Next: `treeData`, `fieldNames`, `expande
 | Lines and custom icons | demo/line.md |
 | Searchable | demo/search.md |
 | Big data / virtual scroll | demo/virtual.md |
+| Locate a node (useTree) | demo/locate.md |
 
 ## API
 
@@ -56,7 +57,7 @@ The API is aligned with `Tree` of Antdv Next: `treeData`, `fieldNames`, `expande
 | loadedKeys | (Controlled) loaded nodes, works with `loadData` | `(string \| number)[]` | `[]` |
 | filterTreeNode | Nodes for which it returns `true` are highlighted (`filterAntTreeNode` in the PC docs) | `(node: TreeEventDataNode) => boolean` | - |
 | expandAction | Whether a tap on the node content also expands / collapses it (a `DirectoryTree` prop on PC, only `click` on mobile) | `false \| 'click'` | `false` |
-| virtual | Virtual scrolling: only the rows near the visible area are mounted through [VirtualList](../virtual-list/docs.md), needs `height`; `false` renders every row | `boolean` | `true` |
+| virtual | Virtual scrolling: only the rows near the visible area are mounted through [VirtualList](../virtual-list/docs.md), needs `height`; `false` renders every row. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `true` |
 | height | Height of the scroll container. Without it the tree grows with its content and does not scroll by itself | `number \| string` | - |
 | itemHeight | Min height of a row (px), also the estimate used before a row is measured | `number` | `44` (`--am-tree-item-height`) |
 | listHeight | Alias of `height`, the name used by Select / Cascader; `height` wins when both are set | `number \| string` | - |
@@ -114,8 +115,29 @@ The API is aligned with `Tree` of Antdv Next: `treeData`, `fieldNames`, `expande
 
 | Method | Description | Type |
 | --- | --- | --- |
-| scrollTo | Scroll to a node or to a scroll offset, needs `height`. The node has to be visible (its parents expanded); `autoExpand` expands the target node first in uncontrolled mode | `(target: number \| { key, align?: 'top' \| 'bottom' \| 'center' \| 'auto', offset?: number, autoExpand?: boolean }) => void` |
+| scrollTo | Scroll to a node, to a visible row (`index`) or to a scroll offset, needs `height`. The node has to be visible (its parents expanded); `autoExpand` expands the target node first in uncontrolled mode. `align` defaults to `auto` (same as PC: scroll only as far as needed, nothing when the node is already in view); `null` / `undefined` do nothing | `(target?: number \| { key?: string \| number, index?: number, align?: 'top' \| 'bottom' \| 'center' \| 'auto', offset?: number, autoExpand?: boolean } \| null) => void` |
 | nativeElement | The scroll container (root element) | `HTMLElement` |
+
+### Tree Hooks
+
+#### useTree
+
+`type useTree = (treeData: MaybeRefOrGetter<TreeDataNode[]>, config?: { fieldNames?: MaybeRefOrGetter<TreeFieldNames> }) => TreeInstance`
+
+Data helpers of a tree, same as on PC and also available as `Tree.useTree`. `getPath(key)` returns the entities from the root down to the node (`[]` for an unknown key), e.g. to update `expandedKeys` in controlled mode.
+
+```ts
+import { useTree } from '@antdv-next/mobile'
+
+const { getPath } = useTree(treeData)
+const parentKeys = getPath(key).slice(0, -1).map(entity => entity.key)
+```
+
+| Method | Description | Type |
+| --- | --- | --- |
+| getPath | The entities from the root down to the node | `(key: string \| number) => TreeDataEntity[]` |
+
+`TreeDataEntity`: `{ key, node, parent?, children, level, index, pos }`, where `node` is the node of `treeData`.
 
 ## Design Token
 
@@ -145,18 +167,18 @@ For the checkbox variables see [Checkbox](../checkbox/docs.md).
 
 ## Differences from PC
 
-- **No `@v-c/tree` dependency**: re-implemented as SFCs, the check conduction algorithm (`conductCheck`) matches PC; only `treeData` is supported, nodes can not be declared with `<TreeNode>` children and there is no `Tree.TreeNode` / `Tree.useTree`.
-- **No drag and drop**: no `draggable`, `allowDrop`, `draggableIcon` slot or `dragStart` / `dragEnter` / `dragOver` / `dragLeave` / `dragEnd` / `drop` events.
-- **PC-only interactions are dropped**: no `rightClick` / `contextmenu`, `doubleClick`, `mouseenter` / `mouseleave`, `focus` / `blur`, `keydown`, `activeChange` events and no keyboard navigation (`activeKey`, `tabindex`); there is no hover state or `title` tooltip on the title, press feedback uses `:active`.
+- **No `@v-c/tree` dependency**: re-implemented as SFCs, the check conduction algorithm (`conductCheck`) matches PC; only `treeData` is supported, nodes can not be declared with `<TreeNode>` children (default slot) and there is no `Tree.TreeNode`. `useTree` / `Tree.useTree` are the same as on PC.
+- **No drag and drop**: no `draggable`, `allowDrop`, `dropIndicatorRender`, `draggableIcon` slot or `dragStart` / `dragEnter` / `dragOver` / `dragLeave` / `dragEnd` / `drop` events, and the node of an event carries no drag state such as `dragOver`.
+- **PC-only interactions are dropped**: no `rightClick` / `contextmenu`, `doubleClick`, `mouseenter` / `mouseleave`, `focus` / `blur`, `keydown`, `activeChange` events and no keyboard navigation (`activeKey`, `tabindex`, `focusable`, `itemScrollOffset`); there is no hover state or `title` tooltip on the title, press feedback uses `:active`.
 - **No `DirectoryTree`**: a directory tree can be composed from `expandAction="click"`, `multiple`, `showIcon` + the `icon` slot; `expandAction` does not support `doubleClick`.
 - `blockNode` defaults to `true` (`false` on PC): the node content fills the row and the whole row is the touch target. Rows are at least 44px tall, the touch area of the expand icon is 40px wide and as tall as the row.
-- The checkbox is the [Checkbox](../checkbox/docs.md) component itself, its touch area is as tall as the row.
+- The checkbox is the [Checkbox](../checkbox/docs.md) component itself, its touch area is as tall as the row; `nativeEvent` of the event payloads is therefore typed `Event` (`MouseEvent` on PC).
 - Expanding / collapsing has no height animation (PC uses the collapse motion): the rows are rendered through a virtual list and appear instantly; only the arrow rotation is animated and there is no `motion` prop.
 - Controlled props are strictly controlled: once `expandedKeys` / `selectedKeys` / `checkedKeys` are passed, the UI only follows the props (PC updates its inner state first). Use `v-model` or write the value back in the events.
 - The highlight filter prop is named `filterTreeNode` (the PC docs say `filterAntTreeNode`, the one that actually works there is `filterTreeNode` of `@v-c/tree`).
 - Virtual scrolling keeps the PC names `virtual` / `height` / `itemHeight` and additionally accepts the aliases `listHeight` / `listItemHeight` used by Select / Cascader; `height` also accepts a string (e.g. `'50vh'`). Rows are measured: `itemHeight` is the min height and the estimate, so titles may wrap. Horizontal scrolling (`scrollWidth`) is not supported.
-- `align` of `scrollTo` additionally supports `center`; without `height` the tree has no scroll container of its own and `scrollTo` does nothing.
+- `align` of `scrollTo` additionally supports `center`; without `height` the tree has no scroll container of its own and `scrollTo` does nothing. `nativeElement` (the scroll container) is exposed in addition.
 - New `title` slot (alias of the `titleRender` slot); the argument of `icon` / `switcherIcon` is the trimmed `TreeNodeAttribute`, which also carries `level` and `data`.
 - Node data accepts `class` (preferred) as well as `className` of PC.
-- The function form of `classes` / `styles` and the deprecated `rootStyle` are not supported; ConfigProvider has no component-level config for `tree`, only `componentDisabled` is followed.
+- The function form of `classes` / `styles`, the deprecated `rootStyle` and `prefixCls` (the class prefix is always `am-tree`) are not supported; ConfigProvider has no component-level config for `tree`, only `componentDisabled` is followed.
 - The type `TreeDataNode` of `treeData` allows any custom field; when re-assigning a `ref<TreeDataNode[]>` makes TypeScript report an excessively deep type instantiation, use `shallowRef` instead (it is also faster with large data).

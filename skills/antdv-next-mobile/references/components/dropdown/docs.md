@@ -39,14 +39,15 @@ description: A filter menu bar that expands downwards, commonly used for sorting
 | --- | --- | --- | --- |
 | activeKey | The `key` of the currently expanded item, `null` means all collapsed, supports `v-model:activeKey` | `string \| number \| null` | - |
 | defaultActiveKey | The `key` of the item expanded by default | `string \| number \| null` | `null` |
+| disabled | Whether the whole menu bar is disabled, the `disabled` of a `DropdownItem` wins. Follows the disabled state of `ConfigProvider` / the form when not set | `boolean` | - |
 | closeOnMaskClick | Whether to collapse when the mask is clicked | `boolean` | `true` |
 | closeOnClickAway | Whether to collapse when touching outside the menu bar and the panel | `boolean` | `true` |
 | arrowIcon | Custom arrow icon, the same-named slot takes precedence | `VueNode` | `<CaretDownOutlined />` |
 | getContainer | The mount node of the panel, `false` mounts it in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
 | zIndex | The z-index of the panel | `number` | Auto-incremented |
 | rootClass | Class name of the root node | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'nav' \| 'item' \| 'title' \| 'arrow', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'nav' \| 'item' \| 'title' \| 'arrow', CSSProperties>` | - |
+| classes | Semantic structure class names | `Partial<Record<'root' \| 'nav' \| 'item' \| 'title' \| 'arrow', string>>` | - |
+| styles | Semantic structure styles | `Partial<Record<'root' \| 'nav' \| 'item' \| 'title' \| 'arrow', CSSProperties>>` | - |
 
 ### Dropdown Events
 
@@ -77,17 +78,17 @@ description: A filter menu bar that expands downwards, commonly used for sorting
 | value | The value of the selected option, supports `v-model:value` | `string \| number` | - |
 | defaultValue | The value of the option selected by default | `string \| number` | - |
 | highlight | Whether to highlight the title (e.g. a filter has been applied) | `boolean` | `false` |
-| disabled | Whether it is disabled | `boolean` | `false` |
+| disabled | Whether it is disabled, follows the `disabled` of `Dropdown` when not set | `boolean` | - |
 | closeOnSelect | Whether to collapse the panel after an option is selected | `boolean` | `true` |
 | showFooter | Whether to show the "Reset / Confirm" footer, for custom panels | `boolean` | `false` |
-| confirmText | Text of the confirm button | `VueNode` | `Confirm` |
-| resetText | Text of the reset button | `VueNode` | `Reset` |
+| confirmText | Text of the confirm button, the same-named slot takes precedence | `VueNode` | `Confirm` |
+| resetText | Text of the reset button, the same-named slot takes precedence | `VueNode` | `Reset` |
 | arrowIcon | Custom arrow icon, takes precedence over the `arrowIcon` of `Dropdown` | `VueNode` | - |
 | forceRender | Pre-render the panel before it is first expanded | `boolean` | `false` |
 | destroyOnHidden | Destroy the panel content after it is collapsed | `boolean` | `false` |
 | rootClass | Class name of the root node of the panel layer | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'mask' \| 'panel' \| 'body' \| 'option' \| 'footer', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'mask' \| 'panel' \| 'body' \| 'option' \| 'footer', CSSProperties>` | - |
+| classes | Semantic structure class names | `Partial<Record<'root' \| 'mask' \| 'panel' \| 'body' \| 'option' \| 'footer', string>>` | - |
+| styles | Semantic structure styles | `Partial<Record<'root' \| 'mask' \| 'panel' \| 'body' \| 'option' \| 'footer', CSSProperties>>` | - |
 
 ### DropdownItem Events
 
@@ -97,6 +98,7 @@ description: A filter menu bar that expands downwards, commonly used for sorting
 | change | Triggered when the selected option changes | `(value: string \| number, option: DropdownOption) => void` |
 | confirm | Triggered when the confirm button in the footer is clicked, the panel then collapses | `() => void` |
 | reset | Triggered when the reset button in the footer is clicked, the panel does not collapse | `() => void` |
+| openChange | Triggered when the panel starts to expand / collapse | `(open: boolean) => void` |
 | afterOpenChange | Triggered after the expand / collapse animation ends | `(open: boolean) => void` |
 
 ### DropdownItem Slots
@@ -106,6 +108,8 @@ description: A filter menu bar that expands downwards, commonly used for sorting
 | default | Custom panel content, replaces the option list | `{ close }` |
 | title | The title on the menu bar | - |
 | arrowIcon | Custom arrow icon | - |
+| confirmText | Content of the confirm button, takes precedence over the `confirmText` prop | - |
+| resetText | Content of the reset button, takes precedence over the `resetText` prop | - |
 
 ## Design Token
 
@@ -129,6 +133,11 @@ Customize through `theme.components.Dropdown` of `ConfigProvider` or by overridi
 
 ## Differences from PC
 
-- **A completely different interaction**: on PC, `Dropdown` is a floating action menu that wraps a trigger element (`menu`, `trigger`, `placement`...); on mobile, `Dropdown` is a filter menu bar whose children are `DropdownItem`, and the panel slides out below the menu bar with a mask. Therefore the PC `menu`, `trigger`, `placement`, `arrow`, `popupRender`, `Dropdown.Button`, etc. do not apply.
-- The expanded state uses `activeKey` (instead of `open`), because only one item is expanded at a time.
-- For action menus on mobile, use [ActionSheet](../action-sheet/docs.md) or the `actions` of [Popover](../popover/docs.md).
+- **A completely different interaction**: on PC, `Dropdown` is a floating action menu that wraps a trigger element; on mobile, `Dropdown` is a filter menu bar whose children are `DropdownItem`, and the panel slides out below the menu bar with a mask. For action menus on mobile, use [ActionSheet](../action-sheet/docs.md) or the `actions` of [Popover](../popover/docs.md).
+- The PC APIs of the floating menu therefore do not apply: `menu`, `menuClick` and the Menu slots passthrough (replaced by the `options` / `value` / `change` and the default slot of `DropdownItem`), `trigger`, `placement`, `arrow`, `align`, `autoAdjustOverflow`, `popupRender`, `autoFocus`, `mouseEnterDelay`, `mouseLeaveDelay`, `openClassName`, `transitionName`, `prefixCls`.
+- The expanded state uses `activeKey` / `defaultActiveKey` / `change` (instead of `open` / `openChange`), because only one item is expanded at a time; a single panel is observed with the `openChange(open)` (without the PC `info.source` argument) and `afterOpenChange` events of `DropdownItem`.
+- `disabled` has the PC name: on `Dropdown` it disables the whole menu bar, and it can also be set per `DropdownItem`.
+- `destroyOnHidden` and `forceRender` live on `DropdownItem`, because every item owns its panel.
+- The mount node is set with `getContainer` (like Popup) instead of `getPopupContainer`: the panel has no trigger node to pass to the callback.
+- The semantic parts of `classes` / `styles` differ from PC (`Dropdown`: `root` / `nav` / `item` / `title` / `arrow`; `DropdownItem`: `root` / `mask` / `panel` / `body` / `option` / `footer`), and only the object form is supported.
+- Mobile-only: `closeOnMaskClick`, `closeOnClickAway`, `arrowIcon`, `zIndex`, the `close()` method, and on `DropdownItem` `highlight`, `closeOnSelect`, `showFooter`, `confirmText`, `resetText` and the `confirm` / `reset` events.

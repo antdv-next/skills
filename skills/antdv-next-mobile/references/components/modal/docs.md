@@ -38,12 +38,12 @@ The API is aligned with `Modal` of Antdv Next, and it looks like the iOS-style d
 | okType | Type of the OK button | `'default' \| 'primary' \| 'danger' \| 'dashed' \| 'link' \| 'text'` | `'primary'` |
 | okButtonProps | Props of the OK button | [ButtonProps](../button/docs.md) | - |
 | cancelButtonProps | Props of the Cancel button | [ButtonProps](../button/docs.md) | - |
-| confirmLoading | Loading state of the OK button | `boolean` | `false` |
+| confirmLoading | Loading state of the OK button. While `true` the Cancel button, the mask, the close button and ESC do not close the modal | `boolean` | `false` |
 | okCancel | Whether to show the Cancel button. When `false` there is only one button, whose default text is `OK` | `boolean` | `true` |
-| closable | Whether to show the close button at the top right | `boolean` | `false` |
+| closable | Whether to show the close button at the top right, an object configures it further | `boolean` \| [ClosableType](#closabletype) | `false` |
 | closeIcon | Custom close icon, set to `null` or `false` to hide the close button | `VueNode` | `<CloseOutlined />` |
-| mask | Whether to show the mask | `boolean` | `true` |
-| maskClosable | Whether clicking the mask is allowed to close the modal | `boolean` | `true` |
+| mask | Whether to show the mask, an object configures blur and click-to-close | `boolean` \| [MaskType](#masktype) | `true` |
+| maskClosable | Whether clicking the mask is allowed to close the modal, `mask.closable` wins | `boolean` | `true` |
 | centered | Vertically centered. Always centered on mobile, kept only for consistency with PC | `boolean` | `true` |
 | keyboard | Whether pressing ESC closes the modal | `boolean` | `true` |
 | destroyOnHidden | Destroy the child elements of the modal on close | `boolean` | `false` |
@@ -52,6 +52,9 @@ The API is aligned with `Modal` of Antdv Next, and it looks like the iOS-style d
 | zIndex | z-index | `number` | Auto increment |
 | width | Width, at most the screen width minus `48px` | `number \| string` | `300` |
 | scrollLock | Whether to lock page scrolling while open | `boolean` | `true` |
+| loading | The content is loading: shows a loading indicator in the content area and hides the footer | `boolean` | `false` |
+| aria-label | Accessible name that overrides the default title association | `string` | - |
+| aria-labelledby | IDs of elements that label the dialog, taking precedence over aria-label and the default title | `string` | ID of the title element |
 | image | URL of the image at the top of the modal | `string` | - |
 | actions | List of action buttons that replaces the default OK and Cancel buttons, stacked vertically when there are more than 2 | [ModalAction](#modalaction)[] | - |
 | closeOnAction | Whether to close after an action button is clicked | `boolean` | `false` |
@@ -68,7 +71,7 @@ The API is aligned with `Modal` of Antdv Next, and it looks like the iOS-style d
 | --- | --- | --- |
 | update:open | Fired when the visible state changes | `(open: boolean) => void` |
 | ok | Callback when the OK button is clicked | `(event: MouseEvent) => void` |
-| cancel | Callback when the mask, the close button at the top right or the Cancel button is clicked, or ESC is pressed | `(event?: Event) => void` |
+| cancel | Callback when the mask, the close button at the top right or the Cancel button is clicked, or ESC is pressed. Not fired while `confirmLoading` | `(event?: Event) => void` |
 | action | Fired when an action button in `actions` is clicked (after the Promise returned by `onClick` settles) | `(action: ModalAction, index: number) => void` |
 | afterClose | Callback after the modal is completely closed | `() => void` |
 | afterOpenChange | Callback after the open and close animations end | `(open: boolean) => void` |
@@ -84,6 +87,23 @@ The API is aligned with `Modal` of Antdv Next, and it looks like the iOS-style d
 | okText | Text of the OK button | - |
 | cancelText | Text of the Cancel button | - |
 | closeIcon | Custom close icon | - |
+
+### ClosableType
+
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| closeIcon | Custom close icon, takes precedence over the `closeIcon` prop | `VueNode` | - |
+| disabled | Whether the close button is disabled | `boolean` | `false` |
+| onClose | Called after the `ok` or `cancel` event was fired | `() => void` | - |
+| afterClose | Called after the modal is completely closed | `() => void` | - |
+
+### MaskType
+
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| enabled | Whether to show the mask | `boolean` | `true` |
+| blur | Whether the mask blurs the page behind it | `boolean` | `false` |
+| closable | Whether clicking the mask is allowed to close the modal, takes precedence over `maskClosable` | `boolean` | `true` (`false` for static methods) |
 
 ### ModalAction
 
@@ -102,7 +122,7 @@ The API is aligned with `Modal` of Antdv Next, and it looks like the iOS-style d
 - `Modal.info(config)`
 - `Modal.success(config)`
 - `Modal.error(config)`
-- `Modal.warning(config)`
+- `Modal.warning(config)` (alias `Modal.warn`)
 - `Modal.show(config)`: a modal without a preset type, usually used together with `actions`
 - `Modal.alert(config): Promise<void>`: an alert with a single button, the Promise settles after it is closed
 - `Modal.confirmAsync(config): Promise<boolean>`: the Promise form of the confirmation dialog, `true` for OK and `false` for Cancel
@@ -138,11 +158,13 @@ The `config` parameters are as follows:
 | actions | List of action buttons that replaces the default buttons | `ModalAction[]` | - |
 | closeOnAction | Whether to close after an action button is clicked | `boolean` | `true` |
 | footer | Footer content, set to `null` to hide the footer | `VueNode` | - |
-| closable | Whether to show the close button at the top right | `boolean` | `false` |
+| closable | Whether to show the close button at the top right | `boolean` \| [ClosableType](#closabletype) | `false` |
 | closeIcon | Custom close icon | `VueNode` | - |
-| mask | Whether to show the mask | `boolean` | `true` |
-| maskClosable | Whether clicking the mask is allowed to close the modal | `boolean` | `false` |
+| mask | Whether to show the mask | `boolean` \| [MaskType](#masktype) | `true` |
+| maskClosable | Whether clicking the mask is allowed to close the modal, `mask.closable` wins | `boolean` | `false` |
 | keyboard | Whether pressing ESC closes the modal | `boolean` | `true` |
+| centered | Always centered on mobile, kept only for consistency with PC | `boolean` | `true` |
+| scrollLock | Whether to lock page scrolling while open | `boolean` | `true` |
 | getContainer | The mount node | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
 | zIndex | z-index | `number` | Auto increment |
 | width | Width | `number \| string` | `300` |
@@ -167,7 +189,8 @@ import { Modal } from '@antdv-next/mobile'
 const [modal, ContextHolder] = Modal.useModal()
 
 async function onDelete() {
-  const confirmed = await modal.confirmAsync({ title: 'Are you sure to delete it?' })
+  // as on PC the return value can be awaited: true for OK, false otherwise
+  const confirmed = await modal.confirm({ title: 'Are you sure to delete it?' })
 }
 </script>
 
@@ -179,7 +202,11 @@ async function onDelete() {
 </template>
 ```
 
+As on PC it is also a named export: `import { useModal } from '@antdv-next/mobile'`.
+
 `modal` has the `info`, `success`, `error`, `warning`, `confirm`, `show`, `alert` and `confirmAsync` methods. The modal is rendered where `<ContextHolder />` is placed, so it gets the theme and locale of `ConfigProvider` as well as the context from `provide`.
+
+Unlike the static methods, the return value of `info` / `success` / `error` / `warning` / `confirm` / `show` has a `then` besides `update` and `destroy`, so it can be awaited: it resolves `true` when OK is clicked and `false` when the modal is cancelled, closed by the mask or destroyed.
 
 ## Design Token
 
@@ -202,11 +229,14 @@ Customize through `theme.components.Modal` of `ConfigProvider`, or override the 
 ## Differences from PC
 
 - It looks like an iOS-style centered dialog, `centered` is always in effect, the default width is `300px` (`520px` on PC), and responsive breakpoint widths are not supported.
-- `closable` defaults to `false` (`true` on PC). `maskClosable` defaults to `true` as on PC, and to `false` for static methods; `mask` only supports a boolean, the `mask.blur` / `mask.closable` configuration is not supported.
+- `closable` defaults to `false` (`true` on PC), and its object form does not take `aria-*` attributes. `maskClosable` is not deprecated and works alongside `mask.closable`.
+- `afterClose` / `afterOpenChange` are events (`@after-close`, `@after-open-change`) instead of function props.
 - The footer buttons are full-width text buttons: `okButtonProps` / `cancelButtonProps` can still pass `ButtonProps` through (such as `disabled`, `loading`, `danger`), and `okType` is mapped to the button color.
-- The params of the `footer` slot are `{ ok, cancel, confirmLoading }` instead of `{ originNode, extra }` on PC.
+- `footer` has no function form, and the params of the `footer` slot are `{ ok, cancel, confirmLoading }` instead of `{ originNode, extra }` on PC.
+- `loading` shows a loading indicator instead of a skeleton.
+- There is no `wrapper` semantic part; `header` is the image / `header` slot area above the title, not a bar wrapping the title. `classes` / `styles` only support the object form.
 - Adds the `content`, `okCancel`, `image`, `actions` and `closeOnAction` props, the `header` slot and the `action` event.
-- Static methods add `Modal.show`, `Modal.alert` and `Modal.confirmAsync`; the icon of `info` and similar methods is shown above the title, and `confirm` shows no icon by default. Static methods do not support `autoFocusButton`.
-- The `ContextHolder` returned by `Modal.useModal()` is a component, used the same way as on PC.
-- `modalRender`, `mousePosition`, `focusable`, `loading`, `wrapClassName`, `wrapProps`, `transitionName` and `maskTransitionName` are not supported.
-- `classes` / `styles` only support the object form.
+- Static methods add `Modal.show`, `Modal.alert` and `Modal.confirmAsync`, and there is no `Modal.config` (static modals follow `ConfigProvider.config()`); the icon of `info` and similar methods is shown above the title, `confirm` shows no icon by default, and there is no preset type when `type` is omitted.
+- In static methods the mask, the close button and ESC follow the same `onCancel(close)` / Promise rules as the Cancel button (PC always closes directly); when the Promise returned by `onOk` / `onCancel` rejects the modal stays open and nothing is thrown.
+- `modalRender`, `mousePosition`, `focusable`, `focusTriggerAfterClose`, `autoFocusButton`, `wrapClassName`, `wrapProps`, `transitionName`, `maskTransitionName`, the props deprecated on PC (`destroyOnClose`, `bodyStyle`, `maskStyle`) and `prefixCls` are not supported.
+- Global configuration through the `modal` prop of `ConfigProvider` is not supported, use `theme.components.Modal` for the design tokens.

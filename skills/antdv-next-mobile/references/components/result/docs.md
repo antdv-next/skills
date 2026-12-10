@@ -44,6 +44,22 @@ description: Used to feed back the results of a series of operational tasks.
 | subTitle | Subtitle |
 | extra | Operating area |
 
+### Methods
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | The root DOM element | `HTMLDivElement \| undefined` |
+
+### Static properties
+
+| Name | Description |
+| --- | --- |
+| `Result.PRESENTED_IMAGE_403` | The built-in 403 illustration |
+| `Result.PRESENTED_IMAGE_404` | The built-in 404 illustration |
+| `Result.PRESENTED_IMAGE_500` | The built-in 500 illustration |
+
+They can be rendered as components on their own or passed to any render prop, e.g. `<am-empty :image="Result.PRESENTED_IMAGE_404" />`.
+
 ## Design Token
 
 | Token | Description | Default |
@@ -59,6 +75,8 @@ description: Used to feed back the results of a series of operational tasks.
 ## Differences from PC
 
 - The operating area `extra` is placed after the supplementary content (before it on PC), following the mobile convention of putting primary actions at the bottom of the page.
-- 403 / 404 / 500 use lightweight illustrations redrawn for mobile; their colors come from design tokens and adapt to dark mode automatically.
-- `icon` additionally supports `false` / `null` to hide the icon.
+- 403 / 404 / 500 use lightweight illustrations redrawn for mobile; their colors come from design tokens and adapt to dark mode automatically. `Result.PRESENTED_IMAGE_403 / 404 / 500` are these illustrations as render functions, used the same way as on PC.
+- A custom `icon` (including `false` / `null`) also applies to 403 / 404 / 500 and replaces or hides the built-in illustration; on PC exception statuses always render the built-in image.
+- An unknown `status` falls back to the `info` icon.
+- `classes` / `styles` accept the object form only, not the function form; `prefixCls` and the ConfigProvider `result` class / style config are not supported, use the design tokens instead.
 - More compact sizes: icon 64px, title 20px.

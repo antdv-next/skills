@@ -30,8 +30,8 @@ description: Small tags for marking and categorizing.
 | --- | --- | --- | --- |
 | color | Color of the tag, supports preset color names, status color names and any CSS color | `string` | - |
 | variant | Variant of the tag | `'filled' \| 'solid' \| 'outlined'` | `'filled'` |
-| bordered | Whether it has a border; `false` removes the border of the `outlined` variant | `boolean` | `true` |
-| closable | Whether to show the close button; an object can configure the close icon and the accessibility label | `boolean \| { closeIcon?: VueNode, ariaLabel?: string }` | `false` |
+| bordered | Whether it has a border; `false` removes the border of every variant. Legacy prop, prefer `variant` | `boolean` | `true` |
+| closable | Whether to show the close button. The object form configures the close icon, and its `aria-*` / `data-*` keys are forwarded to the close button (`ariaLabel` is deprecated, use `'aria-label'`) | `boolean \| ({ closeIcon?: VueNode } & AriaAttributes)` | `false` |
 | closeIcon | Custom close icon; when `closable` is not set, setting it shows the close button. The same-named slot takes precedence | `VueNode` | - |
 | icon | Set the icon; the same-named slot takes precedence | `VueNode` | - |
 | href | Renders as `<a>` when set | `string` | - |
@@ -50,7 +50,7 @@ description: Small tags for marking and categorizing.
 
 | Event | Description | Type |
 | --- | --- | --- |
-| close | Triggered when the close button is tapped; call `event.preventDefault()` to stop the tag from hiding itself and let external data control it | `(event: MouseEvent) => void` |
+| close | Triggered when the close button is tapped (or activated with Enter / Space while focused); call `event.preventDefault()` to stop the tag from hiding itself and let external data control it. Closing a tag with `href` never follows the link | `(event: MouseEvent) => void` |
 
 The native `click` event is passed through to the root element, so `@click` can be used directly.
 
@@ -83,6 +83,7 @@ Use `<am-checkable-tag>` in templates; also available as `Tag.CheckableTag`.
 | update:checked | Triggered when the checked state changes | `(checked: boolean) => void` |
 | change | Triggered when the checked state changes | `(checked: boolean) => void` |
 | click | Triggered when the tag is tapped; not triggered when disabled | `(event: MouseEvent) => void` |
+| keydown | Triggered on key down, before the built-in toggle; call `event.preventDefault()` to veto the toggle | `(event: KeyboardEvent) => void` |
 
 ### CheckableTag Slots
 
@@ -108,7 +109,11 @@ Use `<am-checkable-tag>` in templates; also available as `Tag.CheckableTag`.
 
 - Adds `size` and `round`, for the large filter tags and pill tags common on mobile.
 - Custom colors (e.g. `#f50`) follow `variant` as well: the light background and border are derived from the main color with `color-mix()` and adapt to dark mode automatically.
-- `CheckableTag` supports uncontrolled usage (`defaultChecked`), whereas it is a fully controlled component on PC; its default height is 28px to guarantee the tap area.
-- The accessibility label in the `closable` object uses the `ariaLabel` field and defaults to the locale text `common.close`.
-- `CheckableTagGroup` is not provided; use `Selector` for multiple selection.
-- No hover state; press feedback uses `:active`.
+- `bordered={false}` removes the border of every variant; on PC it only switches the default variant to `filled` when `variant` is not set. Prefer `variant`.
+- `*-inverse` colors are not supported, use `variant="solid"`.
+- `classes` / `styles` accept objects only, not functions; `prefixCls` is not supported.
+- The ConfigProvider `tag` config (global `variant`, `closable`, `closeIcon` ...) is not supported; only `componentSize` and `componentDisabled` are followed.
+- A closed tag is unmounted, whereas PC keeps the node and adds a hidden class.
+- `CheckableTag` supports uncontrolled usage (`defaultChecked`), whereas it is a fully controlled component on PC; its default height is 28px to guarantee the tap area; Enter toggles it in addition to Space.
+- `CheckableTagGroup` is not provided; use `Selector` for multiple selection (its `value` is always an array).
+- No hover state or click wave; press feedback uses `:active`.

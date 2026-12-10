@@ -21,6 +21,8 @@ The API is aligned with `Steps` of Antdv Next (`items`, `current`, `status`, `or
 | Custom icon | demo/icon.md |
 | Title placement and size | demo/title-placement.md |
 | Clickable | demo/clickable.md |
+| Collapsed steps and text ellipsis | demo/max-count.md |
+| Progress and outlined variant | demo/percent.md |
 
 ## API
 
@@ -35,18 +37,25 @@ The API is aligned with `Steps` of Antdv Next (`items`, `current`, `status`, `or
 | orientation | The direction of the steps | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | titlePlacement | The position of the title relative to the icon, only works in the horizontal direction | `'horizontal' \| 'vertical'` | `'vertical'` |
 | type | The type of the steps | `'default' \| 'dot'` | `'default'` |
-| size | Size | `'default' \| 'small'` | `'default'` |
+| variant | Variant of the steps | `'filled' \| 'outlined'` | `'filled'` |
+| size | Size. `medium` equals `middle`; `large` looks the same as `middle`. Follows `componentSize` of `ConfigProvider` when not set | `'small' \| 'middle' \| 'medium' \| 'large'` | `'middle'` |
+| maxCount | Maximum number of steps shown; the others collapse into an ellipsis (first, last and current steps always stay). Applies from `3` | `number` | - |
+| ellipsis | Truncate title, subtitle and content to a single line | `boolean` | `false` |
+| percent | Progress (0 - 100) of the step in progress, drawn as a ring around its icon. Ignored by `type="dot"` | `number` | - |
+| iconRender | Custom icon rendering; the same-named slot takes precedence | `(ctx: StepsIconRenderContext) => VNodeChild` | - |
 | rootClass | Class name of the root element | `string` | - |
 | classes | Semantic structure class names | `Record<'root' \| 'item' \| 'itemIcon' \| 'itemSection' \| 'itemHeader' \| 'itemTitle' \| 'itemSubtitle' \| 'itemContent' \| 'itemRail', string>` | - |
 | styles | Semantic structure styles | `Record<'root' \| 'item' \| 'itemIcon' \| 'itemSection' \| 'itemHeader' \| 'itemTitle' \| 'itemSubtitle' \| 'itemContent' \| 'itemRail', CSSProperties>` | - |
 | ~~direction~~ | Use `orientation` instead | `'horizontal' \| 'vertical'` | - |
 | ~~labelPlacement~~ | Use `titlePlacement` instead | `'horizontal' \| 'vertical'` | - |
 | ~~progressDot~~ | Use `type="dot"` instead | `boolean` | `false` |
+| ~~size="default"~~ | Use `size="middle"` instead | - | - |
 
 ### StepsItem
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
+| key | Unique key, defaults to the index | `PropertyKey` | - |
 | title | Title | `VueNode` | - |
 | subTitle | Subtitle | `VueNode` | - |
 | content | Detailed description of the step | `VueNode` | - |
@@ -55,6 +64,9 @@ The API is aligned with `Steps` of Antdv Next (`items`, `current`, `status`, `or
 | disabled | Disable clicking | `boolean` | `false` |
 | class | Class name of the step | `string` | - |
 | style | Style of the step | `CSSProperties` | - |
+| classes | Semantic structure class names of this step, merged after `classes` of the component | `Record<'root' \| 'icon' \| 'section' \| 'header' \| 'title' \| 'subtitle' \| 'content' \| 'rail', string>` | - |
+| styles | Semantic structure styles of this step, merged after `styles` of the component | `Record<'root' \| 'icon' \| 'section' \| 'header' \| 'title' \| 'subtitle' \| 'content' \| 'rail', CSSProperties>` | - |
+| onClick | Called when the step is tapped (the current step included). Makes the step tappable even without a `change` listener | `(event: MouseEvent) => void` | - |
 | ~~description~~ | Use `content` instead | `VueNode` | - |
 
 ### Events
@@ -68,7 +80,20 @@ The API is aligned with `Steps` of Antdv Next (`items`, `current`, `status`, `or
 
 | Slot | Description | Params |
 | --- | --- | --- |
-| iconRender | Custom icon rendering, takes precedence over `item.icon` | `{ item: StepsItem, index: number, status: string, active: boolean }` |
+| iconRender | Custom icon rendering, takes precedence over the `iconRender` prop and `item.icon` | [StepsIconRenderContext](#stepsiconrendercontext) |
+
+### StepsIconRenderContext
+
+Parameter of the `iconRender` prop and slot. `oriNode` and `info` match Antdv Next, the other fields are shortcuts kept by the mobile library. `iconRender` is not called for a collapsed ellipsis step.
+
+| Property | Description | Type |
+| --- | --- | --- |
+| oriNode | The default icon (number, check, close, dot or `item.icon`), to wrap the default icon instead of replacing it | `VNodeChild` |
+| info | Step information; `index` is the step number (`initial + index`) | `{ index: number, active: boolean, item: StepsItem, status: StepsStatus }` |
+| item | Same as `info.item` | `StepsItem` |
+| index | Zero based index in `items` (without `initial`) | `number` |
+| status | Same as `info.status` | `StepsStatus` |
+| active | Same as `info.active` | `boolean` |
 
 ## Design Token
 
@@ -80,6 +105,7 @@ Customize through `theme.components.Steps` of `ConfigProvider`, or override the 
 | `--am-steps-icon-font-size` | Font size of the step number | `var(--am-font-size)` |
 | `--am-steps-custom-icon-font-size` | Font size of a custom icon | `22px` |
 | `--am-steps-dot-size` | Dot size of the dot style | `8px` |
+| `--am-steps-progress-size` | Diameter of the `percent` progress ring | `calc(var(--am-steps-icon-size) + 8px)` |
 | `--am-steps-title-font-size` | Title font size | `var(--am-font-size)` |
 | `--am-steps-title-line-height` | Title line height | `22px` |
 | `--am-steps-content-font-size` | Description font size | `var(--am-font-size-sm)` |
@@ -95,7 +121,11 @@ Customize through `theme.components.Steps` of `ConfigProvider`, or override the 
 ## Differences from PC
 
 - `titlePlacement` in the horizontal direction defaults to `vertical` (title below the icon), which suits narrow screens better; PC defaults to `horizontal`.
-- `type` only supports `default` and `dot`; `navigation`, `inline` and `panel` are not supported.
-- `variant`, `percent`, `responsive`, `ellipsis`, `maxCount` and `offset` are not supported; `progressDot` only supports a boolean.
-- `iconRender` is only available as a slot, with the parameter `{ item, index, status, active }`; step items do not support `onClick`, use the `change` event instead.
-- Steps are also clickable when `v-model:current` is used (PC requires listening to `change`).
+- `type` only supports `default` and `dot`; `navigation`, `inline` and `panel` are not supported (they rely on hover tooltips or desktop width), so `offset`, which only works with `inline`, does not exist either.
+- `responsive` (a phone is always below the breakpoint) and `prefixCls` are not supported; `progressDot` only accepts a boolean, use `iconRender` for custom rendering.
+- Besides the PC `{ oriNode, info }`, the `iconRender` parameter keeps the `item`, `index`, `status` and `active` shortcuts; `info` has an extra `status` and no `components`. `oriNode` is the content inside the icon box, and `iconRender` is not called for ellipsis steps.
+- `classes` / `styles` only accept objects, not the function form; there is no `itemWrapper`, the step element itself (`item`) is the container of icon and content.
+- `size` additionally accepts `large` (looks the same as `middle`).
+- `variant` is not read from `ConfigProvider`; it is `filled` when not set.
+- Without `current` the component keeps the current step itself (uncontrolled), PC is controlled only; when steps are clickable the current step has no `role="button"` (unless it has an `onClick`).
+- `update:current` is emitted before `change` (the other way round on PC).

@@ -40,10 +40,10 @@ description: A general-purpose list that neatly holds text, icons, actions and o
 | renderItem | Render each item of the data source | `(item: any, index: number) => VueNode` | - |
 | rowKey | The `key` of a data item: a field name or a function | `string \| ((item: any, index: number) => string \| number)` | Index |
 | loading | Whether loading, shows a loading indicator at the bottom of the list | `boolean` | `false` |
-| virtual | Enable virtual scrolling in data mode: items are rendered through [VirtualList](../virtual-list/docs.md) and only the items near the visible area are mounted. When enabled the list scrolls by itself and `height` must be set | `boolean` | `false` |
+| virtual | Enable virtual scrolling in data mode: items are rendered through [VirtualList](../virtual-list/docs.md) and only the items near the visible area are mounted. When enabled the list scrolls by itself and `height` must be set. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `false` |
 | height | Height of the scroll area with virtual scrolling | `number \| string` | - |
 | itemHeight | Estimated height (px) of an item with virtual scrolling; the actual height is measured after rendering | `number` | Minimum height of an item (`40` / `48` / `56`) |
-| locale | Texts, `emptyText` is the hint shown when the data is empty | `{ emptyText?: VueNode }` | - |
+| locale | Texts, `emptyText` is the hint shown when the data is empty; when unset `renderEmpty('List')` of `ConfigProvider` is used, then the "No data" text of the locale | `{ emptyText?: VueNode }` | - |
 | rootClass | Class name of the root node | `string` | - |
 | classes | Semantic structure class names | `Record<'root' \| 'header' \| 'body' \| 'footer', string>` | - |
 | styles | Semantic structure styles | `Record<'root' \| 'header' \| 'body' \| 'footer', CSSProperties>` | - |

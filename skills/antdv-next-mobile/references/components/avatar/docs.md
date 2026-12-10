@@ -19,6 +19,7 @@ description: Used to represent users or things, supporting the display of images
 | Autoset font size | demo/gap.md |
 | With badge | demo/badge.md |
 | Avatar group | demo/group.md |
+| Popover of folded avatars | demo/group-popover.md |
 | In a list | demo/list.md |
 
 ## API
@@ -51,6 +52,12 @@ Display priority: a usable image `src` > `icon` > the characters in the default 
 
 Native events such as `click` are passed through to the root element, so `@click` can be used directly.
 
+### Avatar Methods
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | Root element of the avatar | `HTMLSpanElement` |
+
 ### Avatar Slots
 
 | Slot | Description |
@@ -65,10 +72,20 @@ Also available as `Avatar.Group`; use `<am-avatar-group>` in templates.
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| max | The maximum number of avatars to show and the style of the folded avatar | `{ count?: number, style?: CSSProperties }` | - |
+| max | The maximum number of avatars to show (`0` folds nothing), the style of the folded avatar, and the props of the popover that shows the folded avatars when `+N` is tapped | `{ count?: number, style?: CSSProperties, popover?: PopoverProps }` | - |
 | size | The size of all avatars in the group. The `size` of a single avatar takes precedence | `'small' \| 'middle' \| 'large' \| number` | - |
 | shape | The shape of all avatars in the group. The `shape` of a single avatar takes precedence | `'circle' \| 'square'` | - |
 | rootClass | Class name of the root element | `string` | - |
+| classes | Semantic structure class names | `Record<'root', string>` | - |
+| styles | Semantic structure styles | `Record<'root', CSSProperties>` | - |
+
+`max.popover` accepts the [props of Popover](../popover/docs.md). It defaults to `trigger: 'click'`, `placement: 'top'` and `destroyOnHidden: true`, and the popover root carries the `am-avatar-group-popover` class. Set `content` to replace the default list of avatars; `trigger: 'manual'` without `open` turns the popover off.
+
+### AvatarGroup Methods
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | Root element of the group | `HTMLDivElement` |
 
 ### AvatarGroup Slots
 
@@ -92,8 +109,11 @@ Also available as `Avatar.Group`; use `<am-avatar-group>` in templates.
 
 ## Differences from PC
 
-- `error` is a plain event, so the fallback cannot be prevented by returning `false`; provide `icon` or the default slot to customize the fallback content.
-- `size` does not support the responsive breakpoint object (`{ xs, sm, ... }`).
-- `max` of `AvatarGroup` does not support `popover`, and folded avatars are not expanded in a popover; use the `overflow` slot to customize the folded avatar and handle its click yourself.
-- Added the `fit` prop to control how the image fills the avatar.
+- `error` is a plain event (its argument is the native `Event`), so the fallback cannot be prevented by returning `false`; provide `icon` or the default slot to customize the fallback content.
+- `click` is not declared as a component event; the native event is passed through to the root element, so `@click` works the same way.
+- `size` does not support the responsive breakpoint object (`{ xs, sm, ... }`), nor `'medium'` / `'default'`; use `'middle'`.
+- A numeric `size` scales both the characters and the icon (PC only scales the icon).
+- `max.popover` of `AvatarGroup` defaults to `trigger: 'click'` (`'hover'` on PC), and its props are those of the mobile Popover.
+- `prefixCls` is not supported; the class prefix is always `am-`.
+- Added the `fit` prop, the semantic `classes` / `styles` props, and the `overflow` slot of `AvatarGroup`.
 - Larger default sizes: `middle` 40px, `small` 28px, `large` 56px.

@@ -7,7 +7,7 @@ description: Display multiple read-only fields in a group.
 
 Commonly used to display information on detail pages, such as order details, personal profiles and bill details.
 
-The API is aligned with `Descriptions` of Antdv Next: fields are configured through `items`, and `title`, `extra`, `column`, `layout`, `bordered`, `size` and `colon` are supported. On mobile, each row has one column by default.
+The API is aligned with `Descriptions` of Antdv Next: fields are configured through `items` (or `Descriptions.Item` in the template), and `title`, `extra`, `column`, `layout`, `bordered`, `size` and `colon` are supported. On mobile, each row has one column by default.
 
 ## Examples
 
@@ -20,6 +20,7 @@ The API is aligned with `Descriptions` of Antdv Next: fields are configured thro
 | Vertical layout | demo/vertical.md |
 | Size | demo/size.md |
 | Custom render | demo/render.md |
+| Template authoring | demo/sfc.md |
 | Semantic class names and component tokens | demo/style-class.md |
 
 ## API
@@ -30,15 +31,15 @@ The API is aligned with `Descriptions` of Antdv Next: fields are configured thro
 | --- | --- | --- | --- |
 | title | The title of the description list, placed at the top, the same-named slot takes precedence | `VueNode` | - |
 | extra | The action area of the description list, placed at the top-right, the same-named slot takes precedence | `VueNode` | - |
-| items | Description list items | `DescriptionsItemType[]` | - |
+| items | Description list items, takes precedence over the `Descriptions.Item` children of the default slot | `DescriptionsItemType[]` | - |
 | column | The number of items in a row | `number` | `1` |
 | layout | Layout of the descriptions | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | bordered | Whether to display the border | `boolean` | `false` |
 | size | Size of the list | `'small' \| 'middle' \| 'large'` | `'middle'` |
 | colon | Whether to show the colon after the label (not shown when `bordered`) | `boolean` | `true` |
 | contentAlign | Alignment of the content in horizontal layout, `end` aligns the content to the right, like a list cell | `'start' \| 'end'` | `'start'` |
-| labelRender | Customize the rendering of all labels, the same-named slot takes precedence | `(params: { item, index, value }) => VNodeChild` | - |
-| contentRender | Customize the rendering of all contents, the same-named slot takes precedence | `(params: { item, index, value }) => VNodeChild` | - |
+| labelRender | Customize the rendering of all labels, the same-named slot takes precedence; `undefined` / `null` keeps the original label | `(params: { item, index, value }) => VNodeChild` | - |
+| contentRender | Customize the rendering of all contents, the same-named slot takes precedence; `undefined` / `null` keeps the original content | `(params: { item, index, value }) => VNodeChild` | - |
 | rootClass | Class name of the root node | `string` | - |
 | classes | Semantic structure class names | `Record<'root' \| 'header' \| 'title' \| 'extra' \| 'label' \| 'content', string>` | - |
 | styles | Semantic structure styles | `Record<'root' \| 'header' \| 'title' \| 'extra' \| 'label' \| 'content', CSSProperties>` | - |
@@ -55,18 +56,47 @@ The API is aligned with `Descriptions` of Antdv Next: fields are configured thro
 | style | Style of the item | `CSSProperties` | - |
 | classes | Semantic class names of the item | `Record<'label' \| 'content', string>` | - |
 | styles | Semantic styles of the item | `Record<'label' \| 'content', CSSProperties>` | - |
-| children | Deprecated, please use `content` | `VueNode` | - |
+| ~~children~~ | Deprecated (mobile only compatibility alias), please use `content` | `VueNode` | - |
 
 Every row is filled automatically: an item which does not fit in a row wraps to the next one and the last item of the previous row is stretched; the last item always takes up the remaining columns.
+
+An item without `label` (and without `labelRender`) renders no label and no colon when not `bordered`, only its content.
+
+### Descriptions.Item
+
+When `items` is not set, the `Descriptions.Item` (`<am-descriptions-item>`) children of the default slot are used as items; `v-for` / `v-if` are supported.
+
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| label | The description of the content, the same-named slot takes precedence | `VueNode` | - |
+| content | The content, the `content` / default slot takes precedence | `VueNode` | - |
+| span | The number of columns occupied, `'filled'` takes up the remaining columns of the current row | `number \| 'filled'` | `1` |
+| classes | Semantic class names of the item | `Record<'label' \| 'content', string>` | - |
+| styles | Semantic styles of the item | `Record<'label' \| 'content', CSSProperties>` | - |
+
+`key`, `class` and `style` are applied to the item as well.
+
+| Slot | Description |
+| --- | --- |
+| default | The content |
+| label | The description of the content |
+| content | The content, takes precedence over the default slot |
 
 ### Slots
 
 | Slot | Description | Params |
 | --- | --- | --- |
+| default | `Descriptions.Item` children, used when `items` is not set | - |
 | title | Title | - |
 | extra | Action area | - |
 | labelRender | Customize all labels | `{ item: DescriptionsItemType, index: number, value: any }` |
 | contentRender | Customize all contents | `{ item: DescriptionsItemType, index: number, value: any }` |
+
+### Methods
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | The root DOM element | `HTMLDivElement` |
 
 ## Design Token
 
@@ -91,7 +121,11 @@ Customize through `theme.components.Descriptions` of `ConfigProvider`, or overri
 
 ## Differences from PC
 
-- `column` defaults to `1` (`3` on PC) and only accepts a number, responsive breakpoint objects are not supported; the same applies to `span`.
-- Only the data-driven `items` is supported, the `Descriptions.Item` sub component is not provided.
+- `column` defaults to `1` (a responsive breakpoint map on PC) and only accepts a number, responsive breakpoint objects are not supported; the same applies to `span`.
+- `size` follows the mobile-wide convention: `'middle'` is the default, `small` / `large` are more compact / more spacious (PC defaults to `large` and `middle` compacts the list); `medium` / `default` are not supported.
+- An item which does not fit in a row wraps and the last item of the previous row is stretched, instead of having its `span` cut with a warning like on PC.
 - Added `contentAlign` for the "label on the left, content on the right" layout common on mobile detail pages.
 - Rendered with CSS Grid instead of `<table>`; in bordered horizontal layout the label width is controlled by `--am-descriptions-label-width`.
+- The `item` param of `labelRender` / `contentRender` is the original item, without the `span` / `filled` computed internally on PC.
+- `classes` / `styles` only accept objects, not the function form; there is no `prefixCls` and no ConfigProvider `descriptions` component config, use `theme.components.Descriptions` or CSS variables instead.
+- `DescriptionsItemType.children` is a deprecated mobile only alias (it does not exist on PC), use `content`.

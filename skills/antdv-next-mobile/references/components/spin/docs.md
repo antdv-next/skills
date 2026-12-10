@@ -34,7 +34,7 @@ The API is aligned with `Spin` of Antdv Next: `spinning`, `size`, `description`,
 | delay | Time to delay showing the loading effect (prevents flashing), in milliseconds | `number` | `0` |
 | indicator | Custom loading indicator, the same-named slot takes precedence | `VueNode` | - |
 | fullscreen | Show a fullscreen loading with a mask and lock page scrolling | `boolean` | `false` |
-| percent | Show the progress (0 - 100), only works with the default indicator | `number` | - |
+| percent | Show the progress (0 - 100), `'auto'` shows an estimated progress (never reaches 100), only works with the default indicator | `number \| 'auto'` | - |
 | tip | Deprecated, use `description` instead | `VueNode` | - |
 | rootClass | Class name of the root node | `string` | - |
 | classes | Semantic structure class names | `Record<'root' \| 'section' \| 'indicator' \| 'description' \| 'container', string>` | - |
@@ -47,6 +47,13 @@ The API is aligned with `Spin` of Antdv Next: `spinning`, `size`, `description`,
 | default | The wrapped content, which becomes translucent and unclickable while loading |
 | indicator | Custom loading indicator |
 | description | Custom description |
+| tip | Deprecated, use `description` instead |
+
+### Methods
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | The root DOM node | `HTMLElement` |
 
 ## Design Token
 
@@ -64,8 +71,10 @@ Customize through `theme.components.Spin` of `ConfigProvider`, or override the C
 
 ## Differences from PC
 
-- The default indicator is a ring (the more common style on mobile) instead of the four rotating dots on PC.
-- `description` is shown below the indicator in every mode; on PC it is only shown when wrapping content or in fullscreen.
-- `percent` only supports numbers, not `'auto'`.
-- The fullscreen mode locks page scrolling and intercepts touches.
-- `Spin.setDefaultIndicator` and the deprecated `wrapperClassName` are not supported.
+- The default indicator is a ring (the more common style on mobile) instead of the four rotating dots on PC; a custom `indicator` is rendered as is, `percent` is not injected into it.
+- The fullscreen mode locks page scrolling and intercepts touches, and it ignores the default slot (PC renders the children inside the fullscreen layer).
+- When wrapping content the root node is `am-spin-wrapper`, and `am-spin` with its state classes sits on the `section` node; on PC `ant-spin` always stays on the root.
+- `size` follows the mobile-wide `'small' | 'middle' | 'large'`; `'medium'` and the deprecated `'default'` are not supported.
+- `classes` / `styles` accept objects only, not the function form, and the deprecated `tip` / `mask` semantic keys are not supported.
+- There is no global default indicator: `Spin.setDefaultIndicator` (module-level global state) is not supported and `ConfigProvider` has no `spin` component config; use the `indicator` prop / slot or the `--am-spin-*` variables instead.
+- The deprecated `wrapperClassName` is not supported, use `rootClass` or `classes.root` instead.

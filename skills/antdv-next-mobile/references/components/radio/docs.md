@@ -33,6 +33,7 @@ The API is aligned with `Radio` of Antdv Next: `v-model:value`, `options`, `opti
 | defaultChecked | Whether it is checked initially | `boolean` | `false` |
 | disabled | Disabled state | `boolean` | `false` |
 | value | The option value when used inside `Radio.Group` | `any` | - |
+| optionType | Display type; `Radio.Button` is a shortcut of `optionType="button"` (`Radio` only) | `'default' \| 'button'` | follows `Radio.Group` |
 | block | Full-width display: text on the left, radio on the right (`Radio` only) | `boolean` | `false` |
 | icon | Custom icon. The same-named slot takes precedence (`Radio` only) | `VueNode \| (ctx: { checked, disabled }) => VueNode` | - |
 | name | The `name` of the native `input` | `string` | - |
@@ -94,8 +95,8 @@ interface RadioChangeEvent {
 | name | The `name` of all `input` elements in the group, generated automatically by default | `string` | - |
 | id | The `id` of the root element, defaults to the field id inside `Form.Item` | `string` | - |
 | block | Fit the width to the parent; equal widths in button style, list form in default style | `boolean` | `false` |
-| vertical | Vertical layout | `boolean` | `false` |
-| orientation | Layout orientation; `vertical` takes precedence | `'horizontal' \| 'vertical'` | `'horizontal'` |
+| vertical | Vertical layout; `orientation` wins when both are set | `boolean` | `false` |
+| orientation | Layout orientation, takes precedence over `vertical` | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | labelRender | Custom option text. The same-named slot takes precedence | `(params: { item: RadioOptionType, index: number }) => VueNode` | - |
 | rootClass | Class name of the root element | `string` | - |
 | classes | Semantic structure class names | `Record<'root' \| 'item' \| 'itemIcon' \| 'itemLabel', string>` | - |
@@ -111,6 +112,8 @@ interface RadioOptionType {
   required?: boolean
   class?: string
   style?: CSSProperties
+  /** Called when this option gets selected, before the change event of Radio.Group */
+  onChange?: (e: RadioChangeEvent) => void
 }
 ```
 
@@ -154,7 +157,13 @@ Customize through `theme.components.Radio` of `ConfigProvider`, or override the 
 ## Differences from PC
 
 - Added `block` (list form for `Radio` and the default-style `Radio.Group`) and the `icon` prop / slot; `Radio.Group` gains an `icon` slot.
+- `optionType` is a public prop of `Radio` (internal on PC, where only `Radio.Group` accepts it).
 - The radio is larger (20px), the whole `label` row is the tap target, and the minimum height is 32px.
 - A checked button of the `outline` style has a light background; press feedback uses `:active`, and there is no hover state or wave effect.
-- The `mouseenter`, `mouseleave`, `keypress` and `keydown` events are not provided; switching with the arrow keys is handled by native `radio` inputs sharing the same name.
-- `classes` / `styles` only support the object form, not the function form.
+- `Radio` / `Radio.Button` do not provide the `mouseenter`, `mouseleave`, `keypress` and `keydown` events, and `Radio.Group` does not provide `mouseenter`, `mouseleave`, `focus` and `blur`; switching with the arrow keys is handled by native `radio` inputs sharing the same name.
+- `Radio` additionally exposes `nativeElement`, and `Radio.Button` exposes `focus` / `blur` / `input` / `nativeElement` too (the PC `Radio.Button` exposes nothing).
+- `RadioChangeEvent.nativeEvent` is the native `change` event (`Event`); PC types it as `MouseEvent`.
+- `size` is `'small' | 'middle' | 'large'`; the PC `medium` spelling is not supported yet.
+- Inside a disabled `Radio.Group`, an `options` item with an explicit `disabled: false` stays selectable (on PC the disabled group always wins for `options`); a `Radio` in a group prefers its own `name` over the group `name`.
+- `classes` / `styles` only support the object form, not the function form, and cannot be configured globally through `ConfigProvider` (use the design tokens instead).
+- `prefixCls` and the props PC inherits from Checkbox without using them (`type`, `skipGroup`, `checkedValue`, `unCheckedValue`) are not supported.

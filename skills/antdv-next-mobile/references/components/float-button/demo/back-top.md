@@ -1,6 +1,6 @@
 # Back to top
 
-`BackTop` (`<am-back-top>`) appears after scrolling past `visibilityHeight` and smoothly returns to the top when tapped. It listens to `window` by default; use `target` to specify the scroll container.
+`BackTop` (`<am-back-top>`) appears after scrolling past `visibilityHeight` and smoothly returns to the top when tapped. It listens to `window` by default; use `target` to specify the scroll container. With `showProgress` a ring around the button shows the scroll progress.
 
 ## Source
 
@@ -21,7 +21,7 @@ const scroller = ref<HTMLElement>()
     <am-back-top
       :target="() => scroller!"
       :visibility-height="200"
-      type="primary"
+      show-progress
       :style="{ position: 'absolute' }"
     />
   </div>

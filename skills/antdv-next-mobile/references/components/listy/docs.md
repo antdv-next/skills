@@ -46,7 +46,7 @@ In short: use `List` for a moderate number of standard "cells"; use `Listy` for 
 | group | Group config, see [Group](#group) | `ListyGroup` | - |
 | sticky | Whether the group header sticks to the top | `boolean` | `false` |
 | height | Max height of the scroll container, the list scrolls once the content is taller. Numbers are px, strings are CSS lengths (e.g. `'60vh'`) | `number \| string` | - |
-| virtual | Virtual scrolling: only the rows around the visible area are rendered. `false` renders every row with the same DOM structure and behaviour | `boolean` | `true` |
+| virtual | Virtual scrolling: only the rows around the visible area are rendered. `false` renders every row with the same DOM structure and behaviour. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `true` |
 | scrollWidth | Width of the content in px; the list scrolls horizontally when it is wider than the container | `number` | - |
 | rowHoverable | Press feedback on rows (plus hover feedback on devices that can hover) | `boolean` | `true` |
 | itemHeight | Estimated row height in px, used for the placeholder and scrollbar before a row is measured | `number` | `46` |
@@ -124,7 +124,7 @@ After changing the padding or font size, adjust `itemHeight` too (default `46` =
 ## Differences from PC
 
 - **Built on the [VirtualList](../virtual-list/docs.md) of this library**, not on `@v-c/listy`. Scrolling is native (momentum, rubber band) without a custom scrollbar, so `--vc-virtual-list-scrollbar-bg` and the `*-scrollbar` styles do not exist.
-- `virtual` defaults to `true` (`false` on PC) and the `virtual` config of `ConfigProvider` is not read. With `virtual: false` the DOM structure is exactly the one of virtual mode (PC renders a different structure with `*-group-section`, and `scrollWidth` has no effect there); sticky headers, `scrollTo` and `scrollWidth` behave the same in both modes.
+- `virtual` defaults to `true` (`false` on PC) and follows the `virtual` config of `ConfigProvider` when unset. With `virtual: false` the DOM structure is exactly the one of virtual mode (PC renders a different structure with `*-group-section`, and `scrollWidth` has no effect there); sticky headers, `scrollTo` and `scrollWidth` behave the same in both modes.
 - The root element is the scroll container (in virtual mode PC scrolls an inner `*-holder`); `currentTarget` of the `scroll` event is always the root.
 - The pinned header lives in a zero-height `sticky` layer inside the scroll container, so swiping on it scrolls the list as well; its position is computed from the rendered DOM. It scrolls horizontally with the content naturally (PC syncs it with `translateX`).
 - `rowHoverable` means press (`:active`) feedback on mobile; the hover effect is kept only on devices that can hover.

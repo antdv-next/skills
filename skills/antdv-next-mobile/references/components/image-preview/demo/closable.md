@@ -1,6 +1,6 @@
 # Ways to close
 
-`closable` shows the close icon; with `closeOnClick` and `swipeToClose` set to `false`, the preview can only be closed through the close icon. `doubleTapZoom` specifies the double-tap zoom-in scale, and `maxZoom` limits the maximum zoom.
+`closable` shows the close icon; with `closeOnClick` and `swipeToClose` set to `false`, the preview can only be closed through the close icon. `doubleTapZoom` specifies the double-tap zoom-in scale, and `maxScale` limits the maximum zoom.
 
 ## Source
 
@@ -38,7 +38,7 @@ const open = ref(false)
     :close-on-click="false"
     :swipe-to-close="false"
     :double-tap-zoom="3"
-    :max-zoom="5"
+    :max-scale="5"
   />
 </template>
 ```

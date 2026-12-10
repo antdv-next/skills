@@ -34,11 +34,13 @@ The API is aligned with `Drawer` of Antdv Next, and it is built on [Popup](../po
 | extra | Extra actions on the right side of the header, the same-named slot takes precedence | `VueNode` | - |
 | footer | Footer, the same-named slot takes precedence | `VueNode` | - |
 | placement | Placement of the drawer | `'top' \| 'right' \| 'bottom' \| 'left'` | `'bottom'` |
-| closable | Whether to show the close button, its icon, disabled state and placement are configurable | `boolean \| { closeIcon?: VueNode, disabled?: boolean, placement?: 'start' \| 'end' }` | `true` |
+| closable | Whether to show the close button, its icon, disabled state and placement are configurable (`placement` defaults to `'end'`) | `boolean \| { closeIcon?: VueNode, disabled?: boolean, placement?: 'start' \| 'end' }` | `true` |
 | closeIcon | Custom close icon, set to `null` or `false` to hide the close button | `VueNode` | `<CloseOutlined />` |
-| mask | Whether to show the mask | `boolean` | `true` |
-| maskClosable | Whether to close when the mask is clicked | `boolean` | `true` |
+| mask | Whether to show the mask, or an object configuring its visibility, blur and click-to-close | `boolean \| { enabled?: boolean, blur?: boolean, closable?: boolean }` | `true` |
+| maskClosable | Whether to close when the mask is clicked, `mask.closable` takes precedence | `boolean` | `true` |
 | keyboard | Whether pressing ESC closes the drawer | `boolean` | `true` |
+| aria-label | Accessible name that overrides the default title association | `string` | - |
+| aria-labelledby | IDs of elements that label the drawer, taking precedence over aria-label and the default title | `string` | ID of the title element |
 | size | Preset size or custom size. `default`: top / bottom drawers are sized by their content (90% at most), left / right drawers are 80%; `large`: 90% for top / bottom, 100% for left / right | `'default' \| 'large' \| number \| string` | `'default'` |
 | width | Width of left / right drawers, takes precedence over `size` | `number \| string` | - |
 | height | Height of top / bottom drawers, takes precedence over `size` | `number \| string` | - |
@@ -105,8 +107,14 @@ The panel background and border radius reuse `--am-popup-bg` and `--am-popup-bor
 ## Differences from PC
 
 - `placement` defaults to `'bottom'` (`'right'` on PC).
-- The presets of `size` are computed as a ratio of the screen (fixed `378px` / `736px` on PC), and string sizes (such as `'60%'`) are additionally supported.
+- The presets of `size` are computed as a ratio of the screen (fixed `378px` / `736px` on PC).
+- `width` / `height` are still available and take precedence over `size` (deprecated on PC, where `size` wins).
+- The close button sits at the end of the header by default (at the start on PC), adjustable with `closable.placement`; the `closable` object does not pass `aria-*` attributes through.
+- `afterOpenChange` is an event (a prop on PC), use `@after-open-change`.
+- The `close` event carries a `TouchEvent` when swiping down to close, and fires before `update:open`.
+- `maskClosable` is not deprecated (deprecated on PC in favour of `mask.closable`), both work.
 - `loading` shows a loading icon instead of a skeleton.
-- Adds `round`, `safeArea`, `lockScroll` and `swipeToClose`.
-- `push` (pushing nested drawers), `resizable` (drag to resize), the blur configuration of `mask`, and PC interaction events such as `keydown` and `mouseenter` are not supported.
+- `zIndex` has no default, stacking auto-increments (`1000` by default on PC).
+- Adds `round`, `safeArea`, `lockScroll` and `swipeToClose`, and exposes `nativeElement`.
+- `push` (pushing nested drawers), `resizable` (drag to resize), `focusable` (focus management), the `drawer` global config of ConfigProvider, the deprecated `destroyOnClose` and `*Style` props, and PC interaction events such as `keydown` and `mouseenter` are not supported.
 - `classes` / `styles` only support the object form, not the function form; `wrapper` and `dragger` are not included, and `handle` is added.

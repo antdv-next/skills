@@ -33,12 +33,14 @@ description: Decorative effect that renders a moving beam along the border of a 
 | count | Number of evenly distributed beams, a positive integer (fractions are floored, invalid values count as `1`) | `number` | `1` |
 | duration | Time one loop takes, in seconds | `number` | `6` |
 | items | Per-beam config. Its length is the number of beams and wins over `count`; omitted properties inherit the top-level `color`, `lineWidth`, `outset` and `size` | [BorderBeamItem](#borderbeamitem)`[]` | - |
-| lineWidth | Width of the beam line, numbers are pixels | `number \| string` | `1px` |
-| outset | How far the beam layer sits outside the padding box of the container, numbers are pixels | `number \| string` | border width of the container (`0` when it clips its overflow) |
-| size | Size of the visible beam segment, numbers are pixels | `number \| string` | `100` |
+| lineWidth | Width of the beam line, numbers are lengths on the design draft | `number \| string` | `1px` |
+| outset | How far the beam layer sits outside the padding box of the container, numbers are lengths on the design draft | `number \| string` | border width of the container (`0` when it clips its overflow) |
+| size | Size of the visible beam segment, numbers are lengths on the design draft | `number \| string` | `100` |
 | rootClass | Class name of the beam layer | `string` | - |
 | classes | Semantic class names: `root` (the beam layer) | `BorderBeamSemanticClassNames` | - |
 | styles | Semantic styles: `root` (the beam layer) | `BorderBeamSemanticStyles` | - |
+
+A number given to `lineWidth`, `outset` or `size` is a length on the design draft: it is converted with `theme.token.designWidth` and scales with `--am-unit`, which equals pixels on the default 375 design. A numeric string (`'4'`) is treated like a number, strings with a unit (`'2px'`, `'0.5rem'`) are used as they are.
 
 `class`, `style` and other attributes passed to `BorderBeam` land on every beam layer, not on the container.
 
@@ -47,9 +49,9 @@ description: Decorative effect that renders a moving beam along the border of a 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
 | color | Color of this beam | `string \| { color: string, percent: number }[]` | - |
-| lineWidth | Line width of this beam, numbers are pixels | `number \| string` | - |
-| outset | Outset of this beam | `number \| string` | - |
-| size | Size of the visible segment of this beam, numbers are pixels | `number \| string` | - |
+| lineWidth | Line width of this beam, numbers are lengths on the design draft | `number \| string` | - |
+| outset | Outset of this beam, numbers are lengths on the design draft | `number \| string` | - |
+| size | Size of the visible segment of this beam, numbers are lengths on the design draft | `number \| string` | - |
 
 ### Slots
 
@@ -98,10 +100,13 @@ The beam is a square gradient layer with a side of `size` that travels along the
 
 ## Differences from PC
 
-- Props and slots are identical to PC; `prefixCls` is dropped, and `classes` / `styles` (`root`) are added following the conventions of this library.
+- Props and slots have the same names and types as PC; `prefixCls` is dropped, and `classes` / `styles` (`root`) are added following the conventions of this library.
+- A numeric `lineWidth`, `outset` or `size` is pixels on PC and a length on the design draft on mobile (it scales with `theme.token.designWidth` and `--am-unit`). A numeric string is treated like a number on mobile; PC passes it through, which yields an invalid value.
+- The `borderBeam` config of `ConfigProvider` (global `class` / `style`) is not supported; use `theme.components.BorderBeam` or the `--am-border-beam-*` variables.
 - CSS-in-JS is replaced by plain CSS variables: the props write `--am-border-beam-*`, the defaults are declared on `.am-border-beam`. Besides the `lineWidth` token of PC, the colors, size, duration, opacity and z-index are overridable tokens too.
 - When the container clips its overflow (`overflow` other than `visible`, e.g. the Card of this library), the default `outset` is `0` automatically, so the beam sits right inside the border instead of being cut off; PC needs an explicit `outset={0}`.
 - No hover state: the "Show on hover" demo of PC becomes "Show while pressed" (`:active`).
 - In RTL the beam travels counter-clockwise (always clockwise on PC).
 - `items` wins when both `count` and `items` are given, but no development warning is printed.
+- An empty `color` string falls back to the default primary gradient (PC renders an invisible beam).
 - The beam layer is rendered into the container through `_base/Portal`; every beam is a direct child of the container.

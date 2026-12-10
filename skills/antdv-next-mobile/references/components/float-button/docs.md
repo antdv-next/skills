@@ -41,6 +41,7 @@ The API is aligned with `FloatButton` of Antdv Next, with dragging and magnetic 
 | htmlType | The `type` of the native `button` | `'button' \| 'submit' \| 'reset'` | `'button'` |
 | badge | Float button with a badge | `{ count?: number \| string, dot?: boolean, overflowCount?: number, showZero?: boolean, color?: string }` | - |
 | ariaLabel | Accessibility label | `string` | - |
+| disabled | Whether the button is disabled, follows the form / `componentDisabled` of `ConfigProvider` by default. A disabled button cannot be tapped or dragged and its `href` is dropped | `boolean` | - |
 | draggable | Whether the button is draggable | `boolean` | `false` |
 | axis | The direction in which the button can be dragged | `'x' \| 'y' \| 'xy'` | `'xy'` |
 | magnetic | Snap to the nearest edge in this direction after release | `'x' \| 'y'` | - |
@@ -65,6 +66,14 @@ The API is aligned with `FloatButton` of Antdv Next, with dragging and magnetic 
 | default | Text below the icon, takes precedence over the `content` prop |
 | icon | Custom icon, takes precedence over the `icon` prop |
 
+### FloatButton Methods
+
+The instances of `FloatButton`, `FloatButton.Group` and `FloatButton.BackTop` expose the same member, typed as `FloatButtonRef`, `FloatButtonGroupRef` and `BackTopRef`.
+
+| Name | Description | Type |
+| --- | --- | --- |
+| nativeElement | The root element: the button element for `FloatButton` / `BackTop`, the container for `Group` | `HTMLButtonElement \| HTMLAnchorElement \| HTMLDivElement \| null` |
+
 ### FloatButton.Group Props
 
 Used through `<am-float-button-group>`.
@@ -73,7 +82,7 @@ Used through `<am-float-button-group>`.
 | --- | --- | --- | --- |
 | shape | Shape of all buttons in the group | `'circle' \| 'square'` | `'circle'` |
 | trigger | Trigger mode, enables menu mode when set | `'click'` | - |
-| open | Whether the menu is open, use together with `trigger`, supports `v-model:open` | `boolean` | - |
+| open | Whether the menu is open, use together with `trigger`, supports `v-model:open`. A tap outside the group closes the menu | `boolean` | - |
 | defaultOpen | Whether the menu is open by default | `boolean` | `false` |
 | placement | The position where the menu pops up | `'top' \| 'left' \| 'right' \| 'bottom'` | `'top'` |
 | icon | Icon of the trigger button, the same-named slot takes precedence | `VueNode` | `<FileTextOutlined />` |
@@ -81,9 +90,11 @@ Used through `<am-float-button-group>`.
 | content | Text of the trigger button | `VueNode` | - |
 | type | Type of the trigger button | `'default' \| 'primary'` | `'default'` |
 | badge | Badge of the trigger button | `FloatButtonBadgeProps` | - |
+| ariaLabel | Accessibility label of the trigger button; applied to the root when there is no trigger (`trigger` unset) | `string` | - |
+| disabled | Whether the trigger button is disabled (neither the trigger nor an outside tap toggles the menu, the buttons in the group are not affected), follows the form / `componentDisabled` of `ConfigProvider` by default | `boolean` | - |
 | rootClass | Class name of the root element | `string` | - |
-| classes | Semantic class names | `Record<'root' \| 'list' \| 'trigger', string>` | - |
-| styles | Semantic styles | `Record<'root' \| 'list' \| 'trigger', CSSProperties>` | - |
+| classes | Semantic class names. `item*` applies to every button in the group, `trigger*` to the trigger button | `Record<'root' \| 'list' \| 'item' \| 'itemIcon' \| 'itemContent' \| 'trigger' \| 'triggerIcon' \| 'triggerContent', string>` | - |
+| styles | Semantic styles, same keys as `classes` | `Record<'root' \| 'list' \| 'item' \| 'itemIcon' \| 'itemContent' \| 'trigger' \| 'triggerIcon' \| 'triggerContent', CSSProperties>` | - |
 
 ### FloatButton.Group Events
 
@@ -108,14 +119,17 @@ Used through `<am-back-top>`.
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
 | visibilityHeight | The button appears only after the scroll height reaches this value | `number` | `400` |
-| target | The element whose scroll event is listened to | `() => HTMLElement \| Window` | `() => window` |
+| target | The element whose scroll event is listened to, returning `document` is the same as `window` | `() => HTMLElement \| Window \| Document` | `() => window` |
 | duration | Time to return to the top (ms); has no effect when "Reduce Motion" is enabled | `number` | `450` |
+| showProgress | Whether to show the scroll progress as a ring around the button | `boolean` | `false` |
 | icon | Custom icon, the same-named slot takes precedence | `VueNode` | `<VerticalAlignTopOutlined />` |
 | content | Text below the icon, the default slot takes precedence | `VueNode` | - |
 | type | Button type | `'default' \| 'primary'` | `'default'` |
 | shape | Button shape | `'circle' \| 'square'` | `'circle'` |
+| htmlType | The `type` of the native `button` | `'button' \| 'submit' \| 'reset'` | `'button'` |
 | badge | Badge | `FloatButtonBadgeProps` | - |
 | ariaLabel | Accessibility label | `string` | - |
+| disabled | Whether the button is disabled, same as FloatButton | `boolean` | - |
 | rootClass | Class name of the root element | `string` | - |
 | classes | Semantic class names | Same as FloatButton | - |
 | styles | Semantic styles | Same as FloatButton | - |
@@ -125,6 +139,13 @@ Used through `<am-back-top>`.
 | Event | Description | Type |
 | --- | --- | --- |
 | click | Callback when the button is clicked | `(event: MouseEvent) => void` |
+
+### FloatButton.BackTop Slots
+
+| Slot | Description |
+| --- | --- |
+| default | Text below the icon, takes precedence over the `content` prop |
+| icon | Custom icon, takes precedence over the `icon` prop |
 
 ## Design Token
 
@@ -145,12 +166,18 @@ Customize through `theme.components.FloatButton` of `ConfigProvider`, or by over
 | `--am-float-button-border-radius` | Border radius of square buttons | `var(--am-border-radius)` |
 | `--am-float-button-shadow` | Shadow | `var(--am-box-shadow)` |
 | `--am-float-button-group-gap` | Gap between buttons in a group | `var(--am-margin-sm)` |
+| `--am-float-button-progress-width` | Width of the `BackTop` progress ring | `2px` |
+| `--am-float-button-progress-color` | Color of the progress ring (`--am-float-button-primary-color` for the primary type) | `var(--am-color-primary)` |
+| `--am-float-button-progress-rail-color` | Color of the progress ring rail | `var(--am-color-border-secondary)` |
 
 ## Differences from PC
 
 - Dragging is added: `draggable`, `axis`, `magnetic`, `offset` (`v-model:offset`), `gap`, and the `offsetChange` event. To drag arbitrary content, use [Draggable](../draggable/docs.md).
 - The position is controlled by the `--am-float-button-inset-inline-end` / `--am-float-button-inset-block-end` variables and avoids the safe area automatically.
-- `tooltip` is not supported (there is no hover on mobile); `trigger` of `FloatButton.Group` only supports `'click'`, not `'hover'`.
-- `badge` is a built-in lightweight implementation that only supports `count`, `dot`, `overflowCount`, `showZero` and `color`.
-- `BackTop` does not support `showProgress`; its tag is `<am-back-top>`, and it is also accessible through `FloatButton.BackTop`.
-- `classes` / `styles` only support the object form.
+- There is no hover on mobile: `tooltip` (prop and slot) is not supported, `trigger` of `FloatButton.Group` only supports `'click'`, and the `mouseenter` / `mouseleave` events are not declared. Native events such as `focus` / `blur` can be bound on the component directly (they fall through to the root element).
+- `badge` is built on the lightweight built-in badge and only supports `count` (`number \| string`), `dot`, `overflowCount`, `showZero` and `color`; style it through the mobile-only semantic key `badge` (`classes.badge` / `styles.badge`).
+- `classes` / `styles` only support the object form, not the function form.
+- `FloatButton.Group` only declares the props that concern its trigger button; it does not inherit `href`, `target`, `htmlType` or `description`.
+- The list of a closed menu and a hidden `BackTop` stay in the DOM (`v-show`), PC unmounts them.
+- The tag of `BackTop` is `<am-back-top>` (`<a-float-back-top>` on PC), and it is also accessible through `FloatButton.BackTop`; `target` defaults to `window`. It only declares the common FloatButton props, the others (such as `href`) work through attribute fallthrough.
+- Global configuration of `backTopIcon`, `closeIcon`, `classes` and `styles` through `floatButton` / `floatButtonGroup` of `ConfigProvider` is not supported.

@@ -32,7 +32,7 @@ description: 24 Grids System, plus the entry grid for mobile.
 
 | Property | Description | Type | Default |
 | --- | --- | --- | --- |
-| gutter | Spacing between grids. Numbers are in px, CSS lengths are also accepted; the array form is `[horizontal, vertical]` | `number \| string \| [number \| string, number \| string]` | `0` |
+| gutter | Spacing between grids. A number is a length on your design (scaled with `--am-unit` / `theme.token.designWidth`), CSS lengths are also accepted; the array form is `[horizontal, vertical]` | `number \| string \| [number \| string, number \| string]` | `0` |
 | align | Vertical alignment | `'top' \| 'middle' \| 'bottom' \| 'stretch'` | `'top'` |
 | justify | Horizontal arrangement | `'start' \| 'end' \| 'center' \| 'space-around' \| 'space-between' \| 'space-evenly'` | `'start'` |
 | wrap | Whether to wrap automatically | `boolean` | `true` |
@@ -56,12 +56,12 @@ description: 24 Grids System, plus the entry grid for mobile.
 | --- | --- | --- | --- |
 | items | Item data, see [GridItemType](#grid-item-type); `GridItem`s of the default slot are rendered after them | `GridItemType[]` | `[]` |
 | columns | Number of columns | `number \| string` | `4` |
-| gap | Spacing between items. Numbers are in px, CSS lengths are also accepted; the array form is `[horizontal, vertical]` | `number \| string \| [number \| string, number \| string]` | `0` |
+| gap | Spacing between items. A number is a length on your design (scaled with `--am-unit` / `theme.token.designWidth`), CSS lengths are also accepted; the array form is `[horizontal, vertical]` | `number \| string \| [number \| string, number \| string]` | `0` |
 | bordered | Whether to show the hairlines; with a `gap` every item gets a full border | `boolean` | `false` |
 | square | Whether to keep the items square | `boolean` | `false` |
 | orientation | Direction of the icon and the title | `'vertical' \| 'horizontal'` | `'vertical'` |
 | clickable | Whether to enable press feedback and button semantics; click events still fire when disabled | `boolean` | `true` |
-| iconSize | Size of the icons. Numbers are in px | `number \| string` | `28` |
+| iconSize | Size of the icons. A number is a length on your design (scaled with `--am-unit` / `theme.token.designWidth`), CSS lengths are also accepted | `number \| string` | `28` |
 | rootClass | Class name of the root element | `string` | - |
 | classes | Semantic class names: `root` / `item` / `icon` / `title` / `badge` | `GridSemanticClassNames` | - |
 | styles | Semantic styles: `root` / `item` / `icon` / `title` / `badge` | `GridSemanticStyles` | - |
@@ -128,8 +128,9 @@ description: 24 Grids System, plus the entry grid for mobile.
 
 ## Differences from PC
 
-- Responsive breakpoints are not supported: `Col` has no `xs` / `sm` / `md` / `lg` / `xl` / `xxl` props, and `gutter` / `align` / `justify` do not accept breakpoint objects. Mobile viewports have a single width range; use CSS media queries when you need to adapt to tablets.
-- `Grid.useBreakpoint` is not provided.
-- `gutter` additionally supports CSS lengths as strings (e.g. `'1rem'`).
-- The vertical gutter is implemented with `row-gap`, so no negative margin is needed.
+- Responsive breakpoints are not supported: `Col` has no `xs` / `sm` / `md` / `lg` / `xl` / `xxl` / `xxxl` props (and no `ColSize` type), and `gutter` / `align` / `justify` do not accept breakpoint objects. PC breakpoints start at 576px, so a phone only ever matches `xs`; use CSS media queries when you need to adapt to tablets.
+- `useBreakpoint` is not provided.
+- A numeric `gutter` is fixed pixels on PC and a length on your design on mobile (it scales with `theme.token.designWidth` and `--am-unit`, identical with the default 375 design). CSS lengths as strings (e.g. `'1rem'`) really work, while the PC implementation only handles numbers.
+- There is no `prefixCls` prop, the class names are always `am-row` / `am-col`; `Row` / `Col` additionally support `rootClass`.
+- A fixed-width `flex` on `Col` additionally recognizes the `vw` / `vh` units.
 - Adds the mobile-only `Grid` / `GridItem` entry grid components, which have no PC counterpart.

@@ -35,7 +35,7 @@ The API is aligned with `notification` of Antdv Next. On mobile it is styled as 
 - `notification.info(config)`
 - `notification.warning(config)`
 - `notification.open(config)`
-- `notification.destroy(key?: Key)`
+- `notification.destroy(key?: Key)`: removes the notification of that `key` (all of them without a key) immediately, without firing `onClose`
 - `notification.config(options)`
 - `notification.useNotification(config)`
 
@@ -66,7 +66,7 @@ The properties of `config` are as follows:
 | onClick | Callback fired when the notification is tapped | `(event: MouseEvent) => void` | - |
 | onClose | Fired when the notification is closed (timer, close button or swipe) | `() => void` | - |
 
-The semantic keys of `classes` / `styles` are `root`, `icon`, `section`, `title`, `description`, `actions`, `close` and `progress`.
+Keys of the semantic `classes` / `styles`: `list` (the list of one edge), `wrapper` (the element around each notification), `root`, `icon`, `section`, `title`, `description`, `actions`, `close`, `progress`. `list` belongs to the container, so it only works in the config of `notification.config` / `useNotification(config)`.
 
 ### NotificationClosableType
 
@@ -75,6 +75,7 @@ The semantic keys of `classes` / `styles` are `root`, `icon`, `section`, `title`
 | closeIcon | Custom close icon | `VueNode` | - |
 | disabled | Whether the close button is disabled | `boolean` | `false` |
 | onClose | Fired when the notification is closed | `() => void` | - |
+| aria-* | Accessibility attributes passed to the close button, e.g. `aria-label` (defaults to "Close" of the locale) | `AriaAttributes` | - |
 
 ### Global configuration
 
@@ -95,7 +96,7 @@ notification.config({
 | bottom | Distance from the bottom of the viewport when popping up from the bottom (the bottom safe area is added automatically) | `number \| string` | `8` |
 | placement | Default placement | `NotificationPlacement` | `'top'` |
 | duration | Default time in seconds before a notification is closed | `number \| false` | `4.5` |
-| maxCount | Max notifications shown at once; the earliest one is closed when exceeded | `number` | - |
+| maxCount | Max notifications shown at once; the earliest one is closed when exceeded (its `onClose` fires) | `number` | - |
 | stack | Stack mode: notifications of one edge collapse into a stack above the threshold, tap to expand | `boolean \| { threshold?: number }` | `{ threshold: 3 }` |
 | showProgress | Show a progress bar of the auto-close timer | `boolean` | `false` |
 | pauseOnHover | Whether the timer pauses while the notification is touched | `boolean` | `true` |
@@ -103,6 +104,7 @@ notification.config({
 | closeIcon | Custom close icon, `null` or `false` hides the close button | `VueNode` | - |
 | classes | Class names of the semantic parts | `NotificationSemanticClassNames` | - |
 | styles | Inline styles of the semantic parts | `NotificationSemanticStyles` | - |
+| props | Default attributes of every notification, e.g. `data-*`, `aria-*`; the `props` of a call replace them as a whole (`notification.config` only) | `Record<string, any>` | - |
 | getContainer | The mount node of the notifications | `() => HTMLElement` | `() => document.body` |
 | appContext | App context, so globally registered components can be used inside the content | `AppContext` | - |
 
@@ -125,7 +127,7 @@ const [api, ContextHolder] = notification.useNotification()
 </template>
 ```
 
-`useNotification(config)` accepts the same config as `notification.config` (except `appContext`), and `api` has the `open`, `success`, `error`, `info`, `warning` and `destroy` methods.
+`useNotification(config)` accepts the same config as `notification.config` (except `appContext` and `props`). `config` may also be a `ref` / `computed`: it is read on every open and render. `api` has the `open`, `success`, `error`, `info`, `warning` and `destroy` methods.
 
 > The [App](../app/docs.md) wrapper saves placing the `ContextHolder` by hand.
 
@@ -163,10 +165,12 @@ Customize through `theme.components.Notification` of `ConfigProvider`, or by ove
 - Styled as a full-width card banner (screen width minus the side margins); the default `placement` is `top` (`topRight` on PC). `topLeft` / `topRight` map to `top`, `bottomLeft` / `bottomRight` map to `bottom`.
 - `top` / `bottom` default to `8` (`24` on PC), accept a string with a unit, and the safe area is added automatically.
 - Gestures: swipe towards its edge (up for a top notification, down for a bottom one) or sideways to close it, which fires `onClose`.
+- A notification evicted by `maxCount` is closed like any other and fires its `onClose` (PC drops it silently).
 - `pauseOnHover` means "pause the timer while touched" on mobile; hovering with a mouse works as well.
 - A collapsed `stack` expands on tap (on hover on PC) and folds again on an outside tap; a tap on a collapsed stack does not fire `onClick`.
 - `onClick` receives the `MouseEvent`.
-- `notification.destroy()` removes notifications immediately without firing `onClose` (same as the mobile `message`).
-- Type names carry the component prefix: `NotificationArgsProps`, `NotificationConfig`, `NotificationGlobalConfig`, `NotificationInstance`, `NotificationIconType`, `NotificationClosableType`.
-- `classes` / `styles` only accept objects; the semantic parts are `root`, `icon`, `section`, `title`, `description`, `actions`, `close`, `progress` (no `list`, `listContent`, `wrapper`).
-- Not supported: `prefixCls`, `rtl` (the direction follows `direction` of `ConfigProvider`), a `ShadowRoot` returned by `getContainer`, `props` in the global config.
+- `closable`, `stack`, `classes` and `styles` work in both `notification.config` and `useNotification(config)` (PC supports each in only one of them).
+- Type names carry the component prefix: `NotificationArgsProps` (`ArgsProps` on PC), `NotificationGlobalConfig` (`GlobalConfigProps`), `NotificationIconType` (`IconType`), `NotificationClosableType`.
+- `classes` / `styles` only accept objects (no function form); there is no `listContent` semantic part (the list itself is the content container).
+- `ConfigProvider` has no `notification` component config; use `notification.config()`, `useNotification(config)` or `<am-app :notification>`.
+- Not supported: `prefixCls`, `rtl` (the direction follows `direction` of `ConfigProvider`), a `ShadowRoot` returned by `getContainer`.

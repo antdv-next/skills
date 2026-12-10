@@ -40,16 +40,18 @@ Picker is a **form field**: by default it renders an input-like trigger; tapping
 | okText | Text of the confirm button | `string` | `'OK'` |
 | cancelText | Text of the cancel button | `string` | `'Cancel'` |
 | disabled | Whether it is disabled | `boolean` | `false` |
-| allowClear | Show a clear icon when there is a value | `boolean` | `false` |
+| allowClear | Show a clear icon when there is a value. The object form customises the icon | `boolean \| { clearIcon?: VueNode, disabled?: boolean, label?: string }` | `false` |
 | status | Validation status | `'error' \| 'warning'` | - |
 | variant | Variant, `borderless` by default inside a form | `'outlined' \| 'filled' \| 'borderless' \| 'underlined'` | `'outlined'` |
 | size | Size of the trigger | `'small' \| 'middle' \| 'large'` | `'middle'` |
 | trigger | Whether to render the built-in trigger; when `false`, the popup is controlled only with `v-model:open` | `boolean` | `true` |
-| suffixIcon | Suffix icon of the trigger. The same-named slot takes precedence; `null` hides it | `VueNode` | Arrow icon |
-| loading | Loading state; the value cannot be confirmed while loading | `boolean` | `false` |
+| prefix | Prefix of the trigger. The same-named slot takes precedence | `VueNode` | - |
+| suffix | Suffix of the trigger. The same-named slot takes precedence; `null` / `false` hides it | `VueNode \| ((info: { open: boolean, loading: boolean }) => VueNode)` | Arrow icon |
+| ~~suffixIcon~~ | Deprecated, use `suffix` | `VueNode` | - |
+| loading | Loading state; the value cannot be confirmed while loading and the trigger suffix shows a spinner | `boolean` | `false` |
 | itemHeight | Height of an option (px) | `number` | `40` |
 | visibleItemCount | The number of visible options | `number` | `5` |
-| virtual | Virtual scrolling: each column only renders the options near the visible area, so tens of thousands of options mount only a few dozen nodes; renders all options when `false` | `boolean` | `true` |
+| virtual | Virtual scrolling: each column only renders the options near the visible area, so tens of thousands of options mount only a few dozen nodes; renders all options when `false`. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `true` |
 | optionRender | Custom option content. The `option` slot takes precedence | `VueNode \| ((info: PickerOptionRenderInfo) => VueNode)` | - |
 | getContainer | The mount node of the popup; `false` renders in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
 | zIndex | The `z-index` of the popup | `number` | - |
@@ -57,8 +59,8 @@ Picker is a **form field**: by default it renders an input-like trigger; tapping
 | destroyOnHidden | Destroy the popup content when closed | `boolean` | `false` |
 | id | The id of the trigger, defaults to the field id inside a form | `string` | - |
 | rootClass | Class name of the trigger and the popup root | `string` | - |
-| classes | Semantic structure class names | `Record<'root' \| 'content' \| 'suffix' \| 'popup', string>` | - |
-| styles | Semantic structure styles | `Record<'root' \| 'content' \| 'suffix' \| 'popup', CSSProperties>` | - |
+| classes | Semantic structure class names. `popup` also accepts `{ root, header, title }` for the parts of the popup | `Record<'root' \| 'prefix' \| 'content' \| 'placeholder' \| 'suffix' \| 'clear' \| 'popup', string>` | - |
+| styles | Semantic structure styles. `popup` also accepts `{ root, header, title }` for the parts of the popup | `Record<'root' \| 'prefix' \| 'content' \| 'placeholder' \| 'suffix' \| 'clear' \| 'popup', CSSProperties>` | - |
 
 ### Events
 
@@ -77,7 +79,9 @@ Picker is a **form field**: by default it renders an input-like trigger; tapping
 | --- | --- | --- |
 | default | Custom trigger, replaces the built-in input | `{ open, value, label, items, disabled, toggle }` |
 | title | Popup title | - |
-| suffixIcon | Suffix icon of the trigger | - |
+| prefix | Prefix of the trigger | - |
+| suffix | Suffix of the trigger | `{ open, loading }` |
+| ~~suffixIcon~~ | Deprecated, use `suffix` | - |
 | option | Custom option content | `{ option, index, columnIndex, selected }` |
 | header | Content between the title bar and the wheel | - |
 | footer | Content below the wheel | - |
@@ -87,6 +91,9 @@ Picker is a **form field**: by default it renders an input-like trigger; tapping
 | Method | Description | Type |
 | --- | --- | --- |
 | toggle | Toggle the popup; the target state can be passed | `(open?: boolean) => void` |
+| focus | Focus the trigger | `(options?: FocusOptions) => void` |
+| blur | Remove focus from the trigger | `() => void` |
+| nativeElement | Root element of the trigger, `null` with a custom trigger | `HTMLElement \| null` |
 
 ## Design Token
 

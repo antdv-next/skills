@@ -33,7 +33,7 @@ The API is aligned with `Checkbox` of Antdv Next: `v-model:checked`, `v-model:va
 | defaultChecked | Whether the checkbox is checked initially | `boolean \| string \| number \| object` | `false` |
 | checkedValue | Value of `checked` when checked | `boolean \| string \| number \| object` | `true` |
 | unCheckedValue | Value of `checked` when unchecked | `boolean \| string \| number \| object` | `false` |
-| indeterminate | Indeterminate state, only controls the style and takes effect when unchecked | `boolean` | `false` |
+| indeterminate | Indeterminate state, only controls the style, the dash is also shown when checked | `boolean` | `false` |
 | disabled | Disabled state | `boolean` | `false` |
 | value | Option value when used inside `Checkbox.Group` | `any` | - |
 | block | Full-width display: text on the left, check icon on the right | `boolean` | `false` |
@@ -55,7 +55,7 @@ The API is aligned with `Checkbox` of Antdv Next: `v-model:checked`, `v-model:va
 | Event | Description | Type |
 | --- | --- | --- |
 | change | Fired when the state changes | `(e: CheckboxChangeEvent) => void` |
-| update:checked | Fired when the state changes, used by `v-model:checked` | `(checked: any) => void` |
+| update:checked | Fired when the state changes, used by `v-model:checked`. A boolean inside `Checkbox.Group` | `(checked: any) => void` |
 | click | Fired on click | `(event: MouseEvent) => void` |
 | focus | Fired when focused | `(event: FocusEvent) => void` |
 | blur | Fired when focus is lost | `(event: FocusEvent) => void` |
@@ -91,10 +91,10 @@ interface CheckboxChangeEvent {
 | --- | --- | --- | --- |
 | value (v-model) | Values of the checked options | `any[]` | - |
 | defaultValue | Values of the options checked by default | `any[]` | `[]` |
-| options | Option configuration, the default slot is ignored once it is set | `(string \| number \| CheckboxOptionType)[]` | - |
+| options | Option configuration, the default slot is ignored once it is set. Options whose `value` is `null` / `undefined` are filtered out | `(string \| number \| CheckboxOptionType)[]` | - |
 | disabled | Disable the whole group | `boolean` | `false` |
 | name | `name` of every `input` in the group | `string` | - |
-| max | Maximum number of selections, the remaining options become unavailable once it is reached | `number` | - |
+| max | Maximum number of selections, the remaining options become unavailable once it is reached (only values of rendered options count) | `number` | - |
 | block | List form, every option is displayed full-width | `boolean` | `false` |
 | shape | Shape of the check icons in the group | `'square' \| 'round'` | `'square'` |
 | labelRender | Customize the option text, the same-named slot takes precedence | `(params: { item: CheckboxOptionType, index: number }) => VueNode` | - |
@@ -113,6 +113,7 @@ interface CheckboxOptionType {
   required?: boolean
   class?: string
   style?: CSSProperties
+  onChange?: (e: CheckboxChangeEvent) => void
 }
 ```
 
@@ -120,7 +121,7 @@ interface CheckboxOptionType {
 
 | Event | Description | Type |
 | --- | --- | --- |
-| change | Fired when the value changes, values are sorted in option order | `(checkedValue: any[]) => void` |
+| change | Fired when the value changes. Values are sorted in option order, values that belong to no rendered option are removed | `(checkedValue: any[]) => void` |
 | update:value | Fired when the value changes, used by `v-model:value` | `(checkedValue: any[]) => void` |
 
 ### Checkbox.Group Slots
@@ -152,5 +153,8 @@ Customize through `theme.components.Checkbox` of `ConfigProvider`, or override t
 - Adds the `block` (list form), `shape` (round check icon) and `icon` prop / slot. `Checkbox.Group` adds `max`, `block`, `shape` and the `icon` slot.
 - The check icon is larger (20px), the whole `label` row is the touch target, and the minimum height is 32px.
 - The `mouseenter`, `mouseleave`, `keypress` and `keydown` events are not provided, and there is no hover state or wave effect.
-- `CheckboxOptionType` does not support `onChange`, listen to the `change` event of `Checkbox.Group` instead.
-- `classes` / `styles` only support the object form, not the function form.
+- `classes` / `styles` only support the object form, not the function form. `prefixCls` and the `checkbox` component config of `ConfigProvider` are not supported, use the design tokens instead.
+- In free composition (default slot) the value of `Checkbox.Group` follows the mount order of the items, PC keeps the click order.
+- `Checkbox.Group` emits `update:value` before `change`, PC emits them the other way round.
+- The own `name` of a `Checkbox` inside a group wins over the `name` of `Checkbox.Group`, on PC the group `name` always wins.
+- `nativeElement` (root element) is exposed in addition, and `Checkbox.Group` is also attached as the static `Checkbox.Group`.

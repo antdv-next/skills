@@ -28,7 +28,8 @@ Both the component usage (`v-model:open`) and the functional usage (`ImagePrevie
 | --- | --- | --- | --- |
 | open | Whether it is shown, supports `v-model:open` | `boolean` | `false` |
 | defaultOpen | Whether it is shown by default (uncontrolled) | `boolean` | `false` |
-| images | List of images | `(string \| { src: string, alt?: string })[]` | `[]` |
+| images | List of images; see [ImagePreviewImage](#image-preview-image) for the object form | `(string \| ImagePreviewImage)[]` | `[]` |
+| fallback | Fallback URL used when an image fails to load (swapped in once per image; the failure hint is shown if the fallback fails too) | `string` | - |
 | current | Index of the current image, supports `v-model:current` | `number` | - |
 | defaultCurrent | Index of the image shown by default (uncontrolled) | `number` | `0` |
 | loop | Whether to loop when switching | `boolean` | `true` |
@@ -37,14 +38,29 @@ Both the component usage (`v-model:open`) and the functional usage (`ImagePrevie
 | closeIcon | Custom close icon; the same-named slot takes precedence | `VueNode` | - |
 | closeOnClick | Whether a single tap on the image closes the preview | `boolean` | `true` |
 | swipeToClose | Whether swiping down closes the preview when not zoomed | `boolean` | `true` |
-| maxZoom | Maximum zoom scale | `number` | `3` |
-| minZoom | Minimum scale while pinching in; it springs back to 1 on release | `number` | `1/3` |
+| maxScale | Maximum zoom scale | `number` | `3` |
+| minScale | Minimum scale while pinching in; it springs back to 1 on release | `number` | `1/3` |
+| ~~maxZoom~~ | Deprecated, use `maxScale` | `number` | - |
+| ~~minZoom~~ | Deprecated, use `minScale` | `number` | - |
 | doubleTapZoom | Whether to enable double-tap zoom; a number is the double-tap zoom-in scale (2 by default). When disabled, a single tap closes immediately, without the delay of waiting for a double tap | `boolean \| number` | `true` |
 | getContainer | The node to mount to; `false` renders in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
 | zIndex | The z-index | `number` | - |
 | rootClass | Class name of the root element | `string` | - |
 | classes | Semantic structure class names | `Record<'root' \| 'image' \| 'index' \| 'footer', string>` | - |
 | styles | Semantic structure styles | `Record<'root' \| 'image' \| 'index' \| 'footer', CSSProperties>` | - |
+
+### ImagePreviewImage
+
+Every item of `images` is either a URL or the object below; the native attributes are bound to the previewed `<img>`.
+
+| Property | Description | Type | Default |
+| --- | --- | --- | --- |
+| src | Image URL | `string` | - |
+| alt | Image description | `string` | - |
+| crossorigin | Same as the native `crossorigin` | `'anonymous' \| 'use-credentials' \| ''` | - |
+| referrerpolicy | Same as the native `referrerpolicy` | `ImgHTMLAttributes['referrerpolicy']` | - |
+| srcset | Same as the native `srcset` | `string` | - |
+| sizes | Same as the native `sizes` | `string` | - |
 
 ### Events
 
@@ -109,4 +125,5 @@ Customize through `theme.components.ImagePreview` of `ConfigProvider`, or by ove
 PC has no standalone `ImagePreview` component; the preview is built into the `preview` config of `Image`. Mobile makes it a standalone component and offers a functional call:
 
 - No toolbar (rotate, flip, zoom buttons); gestures are used instead: swipe left / right to switch, pinch to zoom, double-tap to zoom in, drag while zoomed, swipe down to close.
-- Prop names follow the PC conventions such as `open`, `current`, `getContainer`, `afterOpenChange`.
+- Prop names follow the PC conventions such as `open`, `current`, `getContainer`, `afterOpenChange`, `fallback`, `maxScale`, `minScale`. `maxScale` / `minScale` default to `3` / `1/3` (`50` / `1` on PC); the former names `maxZoom` / `minZoom` still work but are deprecated.
+- `images` is the counterpart of `items` of the PC `PreviewGroup`; an item supports `src`, `alt`, `crossorigin`, `referrerpolicy`, `srcset` and `sizes` (PC accepts any `<img>` attribute).

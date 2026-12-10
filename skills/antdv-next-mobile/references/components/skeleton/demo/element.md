@@ -1,11 +1,12 @@
-# Button / Avatar / Input / Image
+# Button / Avatar / Input / Image / Node
 
-Skeleton button, avatar, input and image, which can be freely combined into a placeholder for any page.
+Skeleton button, avatar, input, image and node, which can be freely combined into a placeholder for any page. The default slot of `Skeleton.Node` takes any content.
 
 ## Source
 
 ```vue
 <script setup lang="ts">
+import { PlayCircleOutlined } from '@antdv-next/icons'
 import { ref } from 'vue'
 
 const active = ref(true)
@@ -25,6 +26,12 @@ const active = ref(true)
     <am-flex gap="small">
       <am-skeleton-image :active="active" />
       <am-skeleton-image :active="active" :size="[160, 96]" />
+    </am-flex>
+    <am-flex gap="small">
+      <am-skeleton-node :active="active" :styles="{ content: { width: '160px', fontSize: '32px' } }">
+        <PlayCircleOutlined />
+      </am-skeleton-node>
+      <am-skeleton-node :active="active" />
     </am-flex>
     <am-flex align="center" justify="space-between">
       <span>Active</span>

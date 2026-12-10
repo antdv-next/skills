@@ -34,7 +34,7 @@ The wheels are driven by `transform` and support touch dragging, momentum scroll
 | loading | Loading state, shows a loading icon and hides the wheels | `boolean` | `false` |
 | itemHeight | Option height (px) | `number` | `40` |
 | visibleItemCount | The number of visible options, an odd number is recommended | `number` | `5` |
-| virtual | Virtual scrolling: each column only renders the options near the visible area, so even tens of thousands of options mount only a few dozen nodes; `false` renders all options | `boolean` | `true` |
+| virtual | Virtual scrolling: each column only renders the options near the visible area, so even tens of thousands of options mount only a few dozen nodes; `false` renders all options. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `true` |
 | optionRender | Custom option content, the `option` slot takes precedence | `VueNode \| ((info: PickerOptionRenderInfo) => VueNode)` | - |
 | rootClass | Class name of the root node | `string` | - |
 | classes | Semantic structure class names | `Record<'root' \| 'column' \| 'item' \| 'indicator', string>` | - |

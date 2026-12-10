@@ -1,6 +1,6 @@
 # Customize theme
 
-Change the primary color and border radius through `theme.token`; all derived colors (pressed state, light background, border) are computed automatically.
+Change the primary color and border radius through `theme.token`; all derived colors (pressed state, light background, border) are computed automatically and the components ease into the new theme. `motion: false` turns every motion off.
 
 ## Source
 
@@ -11,6 +11,7 @@ import { ref } from 'vue'
 const colors = ['#1677ff', '#00b96b', '#722ed1', '#fa541c', '#eb2f96']
 const primary = ref(colors[1])
 const radius = ref(8)
+const motion = ref(true)
 </script>
 
 <template>
@@ -26,7 +27,11 @@ const radius = ref(8)
       />
     </am-flex>
     <am-segmented v-model:value="radius" block :options="[{ label: 'Sharp', value: 2 }, { label: 'Default', value: 8 }, { label: 'Round', value: 20 }]" />
-    <am-config-provider :theme="{ token: { colorPrimary: primary, borderRadius: radius, borderRadiusSM: radius / 2 } }">
+    <am-flex gap="small" align="center">
+      <am-switch v-model:checked="motion" size="small" />
+      <span>Motion</span>
+    </am-flex>
+    <am-config-provider :theme="{ token: { colorPrimary: primary, borderRadius: radius, borderRadiusSM: radius / 2, motion } }">
       <am-flex vertical gap="small">
         <am-flex gap="small" wrap align="center">
           <am-button type="primary">

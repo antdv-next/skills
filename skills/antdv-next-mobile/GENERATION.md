@@ -1,9 +1,9 @@
 # Generation Info
 
 - Source: `repos/antdv-next-mobile`
-- Package: `@antdv-next/mobile@0.3.0`
-- Git SHA: `bc2a97995a48641cc323dd71f68dc83d4030a18e`
-- Source Date: 2026-12-09
+- Package: `@antdv-next/mobile@0.4.0`
+- Git SHA: `01e2ea38d905866bc643dc792437554827b2992f`
+- Source Date: 2026-12-10
 - Language: en-US
 - Source Pages Root: `docs/src/pages`
 - Guides: 8

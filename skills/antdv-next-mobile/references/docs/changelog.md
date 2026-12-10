@@ -2,6 +2,26 @@
 title: Changelog
 ---
 
+## 0.4.0
+
+Release date: 2026-12-10
+
+The motion was reworked after Antdv Next: the motion tokens are complete and support `motion: false`, the enter / leave motions became shared styles, and switching a theme no longer snaps. See [Customize Theme · Motion](customize-theme.md).
+
+**✨ Features**
+
+* theme: When the primary color, the dark algorithm, the radius or the shadows of a `ConfigProvider` change, the colors, backgrounds, borders, radii and shadows of the components ease over `motionDurationMid`; the shared variable `--am-theme-transition` provides it and your own components can use it too.
+* theme: New motion tokens, the same as in Antdv Next: `motion` (`false` turns every motion off), `motionUnit` / `motionBase` (derive the three durations) and the `motionEaseInOutCirc`, `motionEaseOutBack`, `motionEaseInBack`, `motionEaseOutQuint`, `motionEaseInQuint` easings; `motionDuration*` accept a number (milliseconds).
+* style: The shared motions moved to their own `style/motion.css`, with new `am-zoom-big`, `am-zoom-big-fast`, `am-move-up` / `down` / `left` / `right` and `am-slide-up` / `down` named like in Antdv Next, ready for `<Transition>`.
+
+**🔄 Behaviour Changes**
+
+* motion: When the system asks for reduced motion, every motion and transition built on the duration tokens ends at once (the durations become `0s`) instead of only some components shortening theirs; a duration set explicitly on a `ConfigProvider` still applies.
+* popover: The popup motion is now the shared `am-zoom-big` (grows from the arrow, 0.8 → 1); the `am-popover-zoom-*` classes are gone.
+* float-button: The `FloatButton.Group` menu now opens with `am-zoom-big`; the `am-float-button-group-motion-*` classes are gone.
+* message: Notices enter and leave with the shared `am-move-up` (`motionDurationMid` instead of `motionDurationSlow`); the `am-message-motion-*` classes are gone.
+* toast: The fade is now the shared `am-fade` (`motionDurationSlow` instead of `motionDurationMid`); the `am-toast-fade-*` classes are gone.
+
 ## 0.3.0
 
 Release date: 2026-12-10

@@ -105,6 +105,82 @@ So changing just `--am-color-primary` also changes the pressed state, the light 
 
 See `style/tokens.css` in the source for the full list. The variables of each component are listed in the "Design Token" section of its documentation.
 
+## Motion
+
+The motion tokens are the same as in Antdv Next. Durations and easings are CSS variables, so a nested `ConfigProvider` can set its own.
+
+| Variable | Token | Default |
+| --- | --- | --- |
+| `--am-motion-duration-fast` | motionDurationFast | `0.1s` |
+| `--am-motion-duration-mid` | motionDurationMid | `0.2s` |
+| `--am-motion-duration-slow` | motionDurationSlow | `0.3s` |
+| `--am-motion-ease-in-out` | motionEaseInOut | `cubic-bezier(0.645, 0.045, 0.355, 1)` |
+| `--am-motion-ease-out` | motionEaseOut | `cubic-bezier(0.215, 0.61, 0.355, 1)` |
+| `--am-motion-ease-out-circ` | motionEaseOutCirc | `cubic-bezier(0.08, 0.82, 0.17, 1)` |
+| `--am-motion-ease-in-out-circ` | motionEaseInOutCirc | `cubic-bezier(0.78, 0.14, 0.15, 0.86)` |
+| `--am-motion-ease-out-back` | motionEaseOutBack | `cubic-bezier(0.12, 0.4, 0.29, 1.46)` |
+| `--am-motion-ease-in-back` | motionEaseInBack | `cubic-bezier(0.71, -0.46, 0.88, 0.6)` |
+| `--am-motion-ease-out-quint` | motionEaseOutQuint | `cubic-bezier(0.23, 1, 0.32, 1)` |
+| `--am-motion-ease-in-quint` | motionEaseInQuint | `cubic-bezier(0.755, 0.05, 0.855, 0.06)` |
+
+Three more seeds are only used in `theme.token`:
+
+| Token | Description | Default |
+| --- | --- | --- |
+| motion | `false` turns every motion off (the three durations become `0s`); `true` turns it back on below a provider that turned it off | `true` |
+| motionUnit | Step between the durations, in seconds: fast / mid / slow = `motionBase + motionUnit × 1 / 2 / 3` | `0.1` |
+| motionBase | Base of the durations, in seconds | `0` |
+
+An explicit `motionDurationFast` etc. wins over `motionUnit` / `motionBase`; a number is milliseconds. When the system asks for reduced motion (`prefers-reduced-motion`) the three durations default to `0s` as well; a duration set explicitly on a `ConfigProvider` still applies.
+
+```vue
+<template>
+  <!-- turn every motion off in this part of the app -->
+  <am-config-provider :theme="{ token: { motion: false } }">
+    <App />
+  </am-config-provider>
+</template>
+```
+
+### Theme transition
+
+When the primary color, the dark algorithm, the radius or the shadows change, the colors, backgrounds, borders, radii and shadows of the components ease over `motionDurationMid` instead of snapping. The shared variable `--am-theme-transition` provides it and your own components can use it too; put other properties after it (a later entry for the same property wins):
+
+```css
+.my-card {
+  background: var(--am-color-bg-container);
+  border-radius: var(--am-border-radius-lg);
+  transition:
+    var(--am-theme-transition),
+    transform var(--am-motion-duration-slow) var(--am-motion-ease-out);
+}
+```
+
+### Shared motions
+
+The library ships enter / leave motions named like the ones of Antdv Next, ready for `<Transition>` / `<TransitionGroup>`:
+
+| Name | Effect | Used by |
+| --- | --- | --- |
+| `am-fade` | Fade | Masks, Toast, image preview |
+| `am-zoom` | Scale (0.85) + fade | Centered dialogs |
+| `am-zoom-big` / `am-zoom-big-fast` | Grow from the anchor (0.8) + fade, set `transform-origin` | Popover, FloatButton menu |
+| `am-move-up` / `am-move-down` / `am-move-left` / `am-move-right` | Move in from an edge of the screen + fade, with a `-move` class for lists | Message |
+| `am-slide-up` / `am-slide-down` | Unfold vertically (scaleY 0.8) + fade | Menus below / above their trigger |
+| `am-slide-top` / `am-slide-bottom` / `am-slide-left` / `am-slide-right` | Slide the whole panel in from an edge of the screen | Popup, Drawer |
+
+```vue
+<template>
+  <Transition name="am-zoom-big">
+    <div v-if="open" class="bubble" style="transform-origin: 50% 0">
+      ...
+    </div>
+  </Transition>
+</template>
+```
+
+They are CSS transitions (Antdv Next uses keyframes): an interrupted motion turns back from where it is, and an inline `transform` such as a drag offset keeps winning.
+
 ## Read in JS
 
 ```ts

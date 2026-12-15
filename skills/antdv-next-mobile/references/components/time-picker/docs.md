@@ -63,6 +63,7 @@ The API is aligned with `TimePicker` of Antdv Next: `value` sends and receives d
 | visibleItemCount | Number of visible options | `number` | `5` |
 | virtual | Virtual scrolling: each column only renders options near the visible area, so only a few dozen nodes are mounted even with tens of thousands of options; renders all options when `false`. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `true` |
 | getContainer | Mount node of the popup, `false` renders in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | z-index of the popup | `number` | - |
 | maskClosable | Whether clicking the mask closes the popup (treated as cancel) | `boolean` | `true` |
 | destroyOnHidden | Destroy the popup content when closed | `boolean` | `false` |

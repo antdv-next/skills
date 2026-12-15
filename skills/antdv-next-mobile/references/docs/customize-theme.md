@@ -181,6 +181,62 @@ The library ships enter / leave motions named like the ones of Antdv Next, ready
 
 They are CSS transitions (Antdv Next uses keyframes): an interrupted motion turns back from where it is, and an inline `transform` such as a drag offset keeps winning.
 
+## Glass
+
+`token.glass` turns the surfaces of the components into frosted glass: translucent, with whatever is behind them blurred. It is off by default, composes with the `dark` and `compact` algorithms, and an inner `ConfigProvider` can turn it off again with `glass: false`.
+
+```vue
+<template>
+  <am-config-provider :theme="{ token: { glass: true, glassBlur: 24 } }">
+    <App />
+  </am-config-provider>
+</template>
+```
+
+Without a `ConfigProvider`, call `applyTheme({ token: { glass: true } })` or write `<html data-am-theme="glass">` (it can sit next to the algorithms, such as `"dark glass"`).
+
+Glass can also be turned on for a few components only: every component listed below takes a `glass` prop. `true` turns it on for that component, `false` keeps it opaque while glass is on globally, and leaving it unset follows `theme.token.glass`. On popup components (such as `Modal` and `Select`) `glass` applies to the popup, and static methods such as `Modal.confirm` take `glass` too.
+
+```vue
+<template>
+  <!-- only the tab bar and this dialog are glass -->
+  <am-tab-bar :items="items" floating glass fixed />
+  <am-modal v-model:open="open" title="Glass" glass />
+</template>
+```
+
+| Variable | Token | Description | Default |
+| --- | --- | --- | --- |
+| - | glass | Turn glass on | `false` |
+| `--am-glass-blur` | glassBlur | Blur radius | `20px` |
+| `--am-glass-saturate` | glassSaturate | Saturation of what shows through, `1.8` or `'180%'` | `180%` |
+| `--am-glass-opacity` | glassOpacity | Opacity of the surfaces in the page, `0.68` or `'68%'`, numbers from 0 to 1 | `68%` |
+| `--am-glass-opacity-elevated` | glassOpacityElevated | Opacity of the layers above the page, `0.76` or `'76%'`, numbers from 0 to 1 | `76%` |
+
+Supported components (each can be switched on its own with the `glass` prop):
+
+- In the page: `NavBar`, `TabBar`, `Card`.
+- Above the page: `Popup`, `Modal`, `ActionSheet`, `Popover`, the ones built on `Popup`: `Drawer`, `ShareSheet` and `Calendar`, and the popups of `Picker`, `Select`, `Cascader`, `DatePicker`, `TimePicker` and `ColorPicker`.
+- Floating: `FloatButton` (with `FloatButton.Group` and `BackTop`).
+
+Add the `.am-glass` class to an element of your own to make it follow the glass switch like the components; while glass is off it is an opaque `colorBgContainer` surface. Add `.am-glass-elevated` as well for an element above the page (a custom layer, say), which then uses `colorBgElevated` and `glassOpacityElevated`. Radius and padding are up to you. To give glass to that element only, put `data-am-theme="glass"` on it or on a parent:
+
+```html
+<!-- follows theme.token.glass -->
+<div class="am-glass" style="padding: 16px; border-radius: 16px">Panel</div>
+<!-- always glass -->
+<div class="am-glass am-glass-elevated" data-am-theme="glass" style="padding: 16px; border-radius: 16px">Sheet</div>
+```
+
+Keep in mind:
+
+- Glass needs something to show through. It is barely visible on a plain page, so pair it with a gradient or an image; `NavBar` and `TabBar` have to be `fixed` so that content scrolls behind them.
+- A background set through `theme.components` or CSS wins. Use a translucent color to keep the glass.
+- Raise `glassOpacity` on high-contrast backgrounds to keep secondary text readable.
+- Surfaces go back to opaque when the browser does not support `backdrop-filter` or the system asks for reduced transparency (`prefers-reduced-transparency`).
+- `backdrop-filter` makes an element the containing block of the `position: fixed` nodes inside it: mount fixed nodes outside of a `Card`.
+- Blurring costs rendering time. Turn it off with `glass: false` for long lists with many cards.
+
 ## Read in JS
 
 ```ts

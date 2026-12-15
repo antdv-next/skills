@@ -18,6 +18,7 @@ description: Provide a uniform global configuration for components - theme, loca
 | Customize theme | demo/theme.md |
 | Theme algorithm | demo/algorithm.md |
 | Nested theme | demo/nested.md |
+| Glass | demo/glass.md |
 | Component token | demo/component-token.md |
 | Locale | demo/locale.md |
 | Component size and disabled | demo/size.md |

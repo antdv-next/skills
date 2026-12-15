@@ -40,6 +40,7 @@ The API is aligned with `Popover` of Antdv Next and adapted to touch screens: ta
 | closeOnClickAway | Whether to close when the area outside the popover is touched | `boolean` | `true` |
 | destroyOnHidden | Destroy the content after closing | `boolean` | `false` |
 | getPopupContainer | Parent node the popup is rendered into. When unset it falls back to `getPopupContainer` of `ConfigProvider`, then to `body` | `(triggerNode: HTMLElement) => HTMLElement` | - |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | The `z-index` of the popup | `number` | Auto-incremented |
 | actions | Menu mode: render a group of actions instead of `title` / `content` | [PopoverAction](#popoveraction)[] | - |
 | closeOnAction | Whether to close after an action is clicked | `boolean` | `true` |

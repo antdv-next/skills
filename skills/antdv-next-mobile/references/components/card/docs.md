@@ -34,6 +34,7 @@ description: A general purpose card container.
 | footer | Free-form footer below the content (mobile only), the same-named slot takes precedence | `VueNode` | - |
 | loading | Show a skeleton placeholder while loading | `boolean` | `false` |
 | variant | Variant of the card | `'outlined' \| 'borderless'` | `'outlined'` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | bordered | Deprecated, use `variant`. `false` is equivalent to `variant="borderless"` | `boolean` | - |
 | size | Size of the card, follows `componentSize` of `ConfigProvider` when not set. `'default'` is a deprecated alias of `'middle'` | `'middle' \| 'small'` | `'middle'` |
 | type | Card type, `inner` is used for cards nested in a card | `'inner'` | - |

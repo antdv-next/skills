@@ -48,6 +48,7 @@ The API is aligned with `Drawer` of Antdv Next, and it is built on [Popup](../po
 | destroyOnHidden | Destroy the content after closing | `boolean` | `false` |
 | forceRender | Pre-render the content before the first open | `boolean` | `false` |
 | getContainer | Mount node, `false` mounts in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | z-index | `number` | Auto increment |
 | round | Use rounded corners on the side facing the page | `boolean` | `true` |
 | safeArea | Reserve the bottom safe area when sliding in from the bottom | `boolean` | `true` |

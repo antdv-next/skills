@@ -49,6 +49,7 @@ The API is aligned with `Modal` of Antdv Next, and it looks like the iOS-style d
 | destroyOnHidden | Destroy the child elements of the modal on close | `boolean` | `false` |
 | forceRender | Force render the modal | `boolean` | `false` |
 | getContainer | The mount node, `false` mounts in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | z-index | `number` | Auto increment |
 | width | Width, at most the screen width minus `48px` | `number \| string` | `300` |
 | scrollLock | Whether to lock page scrolling while open | `boolean` | `true` |
@@ -166,6 +167,7 @@ The `config` parameters are as follows:
 | centered | Always centered on mobile, kept only for consistency with PC | `boolean` | `true` |
 | scrollLock | Whether to lock page scrolling while open | `boolean` | `true` |
 | getContainer | The mount node | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | z-index | `number` | Auto increment |
 | width | Width | `number \| string` | `300` |
 | class | Class name of the root node | `string` | - |

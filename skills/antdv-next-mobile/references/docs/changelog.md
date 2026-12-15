@@ -2,6 +2,23 @@
 title: Changelog
 ---
 
+## 0.5.0
+
+Release date: 2026-12-14
+
+This release adds glass: with `theme.token.glass` the nav bar, tab bar, cards, float buttons and popups turn translucent and blur what is behind them, and the `glass` prop of each component turns it on or off for that component alone. The tab bar also gained an iOS style floating capsule. See [Customize Theme · Glass](customize-theme.md).
+
+**✨ Features**
+
+* theme: Added glass, `theme.token.glass` (off by default): `NavBar`, `TabBar`, `Card`, `Popover` and the layers such as `Popup`, `Modal` and `ActionSheet` become translucent and blur what is behind them. It composes with the dark and compact algorithms and is tuned with `glassBlur`, `glassSaturate`, `glassOpacity` and `glassOpacityElevated`. These components and the ones built on popups, such as `Drawer`, `Picker`, `Select`, `Cascader`, `DatePicker`, `TimePicker`, `ColorPicker` and `Calendar`, gained a `glass` prop to turn it on or off for a single component. See [Customize Theme · Glass](customize-theme.md).
+* tab-bar: Added `floating`: the bar becomes a floating capsule whose pill slides to the new tab and can be dragged sideways to switch. Together with the `glass` prop or `theme.token.glass` it looks like the liquid glass tab bar of iOS. `classes` / `styles` gained `indicator`.
+* float-button: `FloatButton`, `FloatButton.Group` and `BackTop` gained a `glass` prop and follow `theme.token.glass`. On a group it reaches every button inside, and a square group without trigger becomes one glass card. The progress ring of `BackTop` is now drawn above the button, so no gradient shows through a glass button.
+* theme: Added the `.am-glass` / `.am-glass-elevated` classes so that elements of your own follow the glass switch like the components. See [Customize Theme · Glass](customize-theme.md).
+
+**🐞 Fixes**
+
+* modal: Fixed the dialog body collapsing to zero height in Safari, with the buttons over the title. Popups no longer show a blue focus ring when they open.
+
 ## 0.4.0
 
 Release date: 2026-12-10

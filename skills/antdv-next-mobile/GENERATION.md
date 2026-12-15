@@ -1,11 +1,11 @@
 # Generation Info
 
 - Source: `repos/antdv-next-mobile`
-- Package: `@antdv-next/mobile@0.4.0`
-- Git SHA: `01e2ea38d905866bc643dc792437554827b2992f`
-- Source Date: 2026-12-10
+- Package: `@antdv-next/mobile@0.5.0`
+- Git SHA: `02eaf6693a0c3a0396d534260fa69e151d892d41`
+- Source Date: 2026-12-14
 - Language: en-US
 - Source Pages Root: `docs/src/pages`
 - Guides: 8
 - Components: 89
-- Demos: 602
+- Demos: 605

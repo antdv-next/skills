@@ -40,6 +40,7 @@ ShareSheet is a mobile-only component. The library ships no social logos or bran
 | destroyOnHidden | Destroy the content after closing | `boolean` | `false` |
 | forceRender | Render the content before the first open | `boolean` | `false` |
 | getContainer | Mount node, `false` renders in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | Stacking order | `number` | auto increment |
 | rootClass | Class name of the root node | `string` | - |
 | classes | Semantic class names | `Record<SemanticDOM, string>` | - |

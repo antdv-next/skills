@@ -59,6 +59,7 @@ The API is aligned with `Cascader` of Antdv Next: `options`, `fieldNames`, `valu
 | suffix | Suffix of the trigger. The same-named slot takes precedence; `null` / `false` hides it | `VueNode \| ((info: { open: boolean, loading: boolean }) => VueNode)` | Arrow icon |
 | ~~suffixIcon~~ | Deprecated, use `suffix` | `VueNode` | - |
 | getContainer | The node the popup is mounted to, `false` renders in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | The `z-index` of the popup | `number` | - |
 | maskClosable | Whether to close when the mask is tapped (treated as cancel) | `boolean` | `true` |
 | destroyOnHidden | Destroy the popup content when closed | `boolean` | `false` |

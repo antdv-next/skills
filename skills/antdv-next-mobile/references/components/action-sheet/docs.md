@@ -40,6 +40,7 @@ ActionSheet is a mobile-only component. On mobile it replaces the dropdown actio
 | destroyOnHidden | Destroy the content after closing | `boolean` | `false` |
 | forceRender | Pre-render the content before the first open | `boolean` | `false` |
 | getContainer | Mount node, `false` mounts in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | z-index | `number` | Auto increment |
 | rootClass | Class name of the root node | `string` | - |
 | classes | Semantic structure class names | `Record<SemanticDOM, string>` | - |

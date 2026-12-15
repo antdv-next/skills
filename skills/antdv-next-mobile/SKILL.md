@@ -3,13 +3,13 @@ name: antdv-next-mobile
 description: Antdv Next Mobile (@antdv-next/mobile) Vue 3 mobile UI component library with am-* components. Use when building mobile / H5 pages with it, or when locating component props/events/slots, demos, CSS variable theme tokens, or differences from the PC antdv-next API.
 metadata:
   author: Antdv Next team
-  version: "0.4.0"
+  version: "0.5.0"
   source: Generated from https://github.com/antdv-next/antdv-next-mobile, script located in this repo at scripts/generate-antdv-next-mobile-skill.ts
 ---
 
 # Antdv Next Mobile
 
-> The skill is based on the docs and demos of `@antdv-next/mobile@0.4.0` (https://m.antdv-next.com).
+> The skill is based on the docs and demos of `@antdv-next/mobile@0.5.0` (https://m.antdv-next.com).
 
 Language: en-US
 
@@ -47,8 +47,8 @@ Each component has `docs.md` (when to use, API, design tokens, differences from 
 | Component | Description | Doc | Demos |
 | --- | --- | --- | --- |
 | Button | To trigger an operation. | references/components/button/docs.md | references/components/button/demo/ (10) |
-| ConfigProvider | Provide a uniform global configuration for components - theme, locale, size and disabled state. | references/components/config-provider/docs.md | references/components/config-provider/demo/ (6) |
-| FloatButton | A button that floats above the page. | references/components/float-button/docs.md | references/components/float-button/demo/ (7) |
+| ConfigProvider | Provide a uniform global configuration for components - theme, locale, size and disabled state. | references/components/config-provider/docs.md | references/components/config-provider/demo/ (7) |
+| FloatButton | A button that floats above the page. | references/components/float-button/docs.md | references/components/float-button/demo/ (8) |
 | Typography | Basic text formatting, with multi-line ellipsis, expand / collapse and one-tap copy. | references/components/typography/docs.md | references/components/typography/demo/ (8) |
 
 ### Layout
@@ -74,7 +74,7 @@ Each component has `docs.md` (when to use, API, design tokens, differences from 
 | Segmented | Display multiple options and allow users to select a single one. | references/components/segmented/docs.md | references/components/segmented/demo/ (7) |
 | SideBar | A vertical navigation bar for switching between different content areas. | references/components/side-bar/docs.md | references/components/side-bar/demo/ (4) |
 | Steps | A navigation bar that guides users through the steps of a task. | references/components/steps/docs.md | references/components/steps/demo/ (9) |
-| TabBar | Placed at the bottom of the page to switch between the top-level pages of an app. | references/components/tab-bar/docs.md | references/components/tab-bar/demo/ (6) |
+| TabBar | Placed at the bottom of the page to switch between the top-level pages of an app. | references/components/tab-bar/docs.md | references/components/tab-bar/demo/ (7) |
 | Tabs | A tab switching component, used to switch between content groups at the same level. | references/components/tabs/docs.md | references/components/tabs/demo/ (9) |
 
 ### Data Entry

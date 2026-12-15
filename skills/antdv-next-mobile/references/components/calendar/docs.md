@@ -67,6 +67,7 @@ It is displayed in a bottom popup by default and controlled with `v-model:open`;
 | closable | Whether the popup shows a close icon | `boolean` | `true` |
 | maskClosable | Whether clicking the mask closes the popup (treated as cancel) | `boolean` | `true` |
 | getContainer | The mount node of the popup; `false` renders in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | The `z-index` of the popup | `number` | - |
 | destroyOnHidden | Destroy the popup content when closed | `boolean` | `false` |
 | id | The id of the trigger, defaults to the field id inside a form | `string` | - |

@@ -43,6 +43,7 @@ If you need a panel with a title, a close button and a footer, use [Drawer](../d
 | destroyOnHidden | Destroy the content after it is closed | `boolean` | `false` |
 | forceRender | Pre-render the content before it is first opened | `boolean` | `false` |
 | getContainer | The mount node, `false` mounts it in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | The z-index, auto-incremented by default so that the most recently opened one is on top | `number` | - |
 | width | Panel width | `number \| string` | - |
 | height | Panel height | `number \| string` | - |

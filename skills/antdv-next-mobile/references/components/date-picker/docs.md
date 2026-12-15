@@ -75,6 +75,7 @@ The API is aligned with `DatePicker` in Antdv Next: `value` takes and emits [day
 | visibleItemCount | Number of visible options | `number` | `5` |
 | virtual | Virtual scrolling: each column only renders the options near the visible area, so even tens of thousands of options mount just a few dozen nodes; `false` renders all options. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `true` |
 | getContainer | The node the popup is mounted to; `false` renders in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | The z-index of the popup | `number` | - |
 | maskClosable | Whether tapping the mask closes the popup (treated as cancel) | `boolean` | `true` |
 | destroyOnHidden | Destroy the popup content when closed | `boolean` | `false` |

@@ -34,6 +34,7 @@ description: Sits at the top of the page and provides the title, back navigation
 | left | Left content, rendered after the back area | `VueNode` | - |
 | right | Right content | `VueNode` | - |
 | fixed | Whether to fix the nav bar at the top of the viewport | `boolean` | `false` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | placeholder | Whether to keep a placeholder of the same height in the document flow when fixed | `boolean` | `false` |
 | safeArea | Whether to adapt to the top safe area (status bar, notch) | `boolean` | `false` |
 | bordered | Whether to show the bottom hairline | `boolean` | `true` |

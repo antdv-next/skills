@@ -54,6 +54,7 @@ Picker is a **form field**: by default it renders an input-like trigger; tapping
 | virtual | Virtual scrolling: each column only renders the options near the visible area, so tens of thousands of options mount only a few dozen nodes; renders all options when `false`. Follows `virtual` of `ConfigProvider` when unset | `boolean` | `true` |
 | optionRender | Custom option content. The `option` slot takes precedence | `VueNode \| ((info: PickerOptionRenderInfo) => VueNode)` | - |
 | getContainer | The mount node of the popup; `false` renders in place | `string \| HTMLElement \| (() => HTMLElement) \| false` | `document.body` |
+| glass | Turn glass on (`true`) or off (`false`) for this component only; follows [`theme.token.glass`](../../docs/customize-theme.md) when not set | `boolean` | - |
 | zIndex | The `z-index` of the popup | `number` | - |
 | maskClosable | Whether clicking the mask closes the popup (treated as cancel) | `boolean` | `true` |
 | destroyOnHidden | Destroy the popup content when closed | `boolean` | `false` |

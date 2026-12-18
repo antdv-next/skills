@@ -110,6 +110,7 @@ Customize through `theme.components.Popover` of `ConfigProvider`, or override th
 | `--am-popover-menu-item-height` | Minimum height of menu items | `44px` |
 | `--am-popover-menu-min-width` | Minimum width of the menu | `120px` |
 | `--am-popover-split-color` | Color of the divider between menu items | `var(--am-color-split)` |
+| `--am-popover-danger-color` | Text color of a danger menu item, mixed with a little of the bubble text color on glass | `var(--am-color-error)` |
 
 ## Differences from PC
 

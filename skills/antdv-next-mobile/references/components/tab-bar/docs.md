@@ -77,7 +77,7 @@ Customize through `theme.components.TabBar` of `ConfigProvider`, or override the
 | `--am-tab-bar-height` | Height of the tab bar (excluding the safe area) | `50px` |
 | `--am-tab-bar-background` | Background color | `var(--am-color-bg-container)` |
 | `--am-tab-bar-color` | Inactive color | `var(--am-color-text-secondary)` |
-| `--am-tab-bar-active-color` | Active color | `var(--am-color-primary)` |
+| `--am-tab-bar-active-color` | Active color, mixed with a little of the text color on glass | `var(--am-color-primary)` |
 | `--am-tab-bar-icon-size` | Icon size | `24px` |
 | `--am-tab-bar-font-size` | Title font size | `10px` |
 | `--am-tab-bar-badge-color` | Badge background color | `var(--am-color-error)` |

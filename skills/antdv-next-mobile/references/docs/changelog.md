@@ -2,6 +2,22 @@
 title: Changelog
 ---
 
+## 0.5.1
+
+Release date: 2026-12-17
+
+This release fixes the colors of lines and buttons on glass.
+
+**🐞 Fixes**
+
+* theme: On glass, dividers and borders are see-through instead of a light stripe. In the light theme the edge of a surface is a faint dark line instead of a white one, and the inner glow of the floating `TabBar` is softer.
+* theme: On glass, colored labels (buttons, the selected tab, danger items) mix in a little of the text color so they no longer blend into a backdrop of the same hue. The light color fills of buttons become a translucent tint of the color and deepen when pressed instead of turning lighter, outlined buttons get a translucent frosted fill, and the actions of a `Card` use the secondary text color.
+* float-button: On glass the primary button stays close to solid and darkens when pressed instead of fading.
+* theme: `colorBorder` and `colorBorderSecondary` of the theme now also reach components with their own `glass` prop.
+* descriptions: The frame of a bordered list is no longer painted twice on glass.
+
+With glass off all these colors are exactly as before.
+
 ## 0.5.0
 
 Release date: 2026-12-14

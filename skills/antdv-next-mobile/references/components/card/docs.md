@@ -106,6 +106,7 @@ Available through `ref`, typed as `CardMetaRef`.
 | `--am-card-header-bg` | Background color of the header | `transparent` |
 | `--am-card-actions-bg` | Background color of the action bar | `var(--am-color-bg-container)` |
 | `--am-card-actions-height` | Minimum height of the action bar | `44px` |
+| `--am-card-action-color` | Text color of the action buttons, `var(--am-color-text-secondary)` on glass | `var(--am-color-icon)` |
 
 ## Differences from PC
 

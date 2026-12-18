@@ -228,6 +228,8 @@ Add the `.am-glass` class to an element of your own to make it follow the glass 
 <div class="am-glass am-glass-elevated" data-am-theme="glass" style="padding: 16px; border-radius: 16px">Sheet</div>
 ```
 
+What shows through tints a surface, so lines and controls adapt on glass: dividers and borders become translucent and show the backdrop with the surface; colored labels (buttons, the selected tab, danger items) mix in a little of the text color so they stand apart from a backdrop of the same hue; outlined buttons get a translucent frosted fill and the light color fills become a translucent tint of that color (derived from base colors such as `colorPrimary`, no longer from fill tokens such as `colorPrimaryBg`); the actions of a `Card` use the secondary text color. With glass off these colors are exactly as before.
+
 Keep in mind:
 
 - Glass needs something to show through. It is barely visible on a plain page, so pair it with a gradient or an image; `NavBar` and `TabBar` have to be `fixed` so that content scrolls behind them.

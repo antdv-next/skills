@@ -118,6 +118,7 @@ Customize through `theme.components.ActionSheet` of `ConfigProvider`, or overrid
 | `--am-action-sheet-item-font-size` | Font size of an action item | `var(--am-font-size-lg)` |
 | `--am-action-sheet-item-color` | Text color of an action item | `var(--am-color-text)` |
 | `--am-action-sheet-item-active-bg` | Background color of a pressed action item | `var(--am-color-fill-tertiary)` |
+| `--am-action-sheet-danger-color` | Text color of a danger action item, mixed with a little of the text color on glass | `var(--am-color-error)` |
 | `--am-action-sheet-description-color` | Color of the action description | `var(--am-color-text-description)` |
 | `--am-action-sheet-header-color` | Text color of the header | `var(--am-color-text-description)` |
 | `--am-action-sheet-gap-size` | Height of the gap above the cancel button | `8px` |

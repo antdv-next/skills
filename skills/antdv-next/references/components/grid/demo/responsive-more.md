@@ -2,7 +2,7 @@
 
 ## Description (en-US)
 
-`span` `pull` `push` `offset` `order` can be embedded into `xs` `sm` `md` `lg` `xl` `xxl` properties to use, where `xs={6}` equals to `xs={{ span: 6 }}`.
+`span` `pull` `push` `offset` `order` can be embedded into `xs` `sm` `md` `lg` `xl` `xxl` properties to use, where `:xs="6"` equals to `:xs="{ span: 6 }"`.
 
 ## Source
 

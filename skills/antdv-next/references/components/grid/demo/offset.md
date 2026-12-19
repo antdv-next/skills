@@ -2,7 +2,7 @@
 
 ## Description (en-US)
 
-`offset` can set the column to the right side. For example, `offset={4}` shifts the element to the right by four columns.
+`offset` can set the column to the right side. For example, `:offset="4"` shifts the element to the right by four columns.
 
 ## Source
 

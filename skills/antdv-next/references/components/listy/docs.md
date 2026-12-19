@@ -52,7 +52,7 @@ Common props ref: [Common props](../../docs/vue/common-props.md)
 ### Slots 
 | Slot | Description | Type | Version |
 | --- | --- | --- | --- |
-| itemRender | Render a single row | (item: any, index: number) => any | - |
+| itemRender | Render a single row | (item: any) => any | - |
 
 ### Group
 

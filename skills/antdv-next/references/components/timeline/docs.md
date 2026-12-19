@@ -13,6 +13,7 @@ description: Vertical display timeline.
 | --- | --- |
 | Basic | demo/basic.md |
 | Variant | demo/variant.md |
+| Custom icons in the filled variant | demo/filled-icon.md |
 | Pending | demo/pending.md |
 | Alternate | demo/alternate.md |
 | Horizontal | demo/horizontal.md |

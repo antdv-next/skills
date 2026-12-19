@@ -4,6 +4,8 @@
 
 `filterSearch` is used to enable search of filter items, and you can set a custom filter method through `filterSearch:(input, record) => boolean`.
 
+In this example, searching the Name column’s filter tree highlights matching nodes. Searching the Address column’s filter menu shows only matching options.
+
 ## Source
 
 ```vue

@@ -95,7 +95,7 @@
       "keys": [
         "drawer"
       ],
-      "leafCount": 10
+      "leafCount": 11
     },
     "dropdown": {
       "keys": [
@@ -597,7 +597,7 @@
     {
       "component": "drawer",
       "key": "drawer",
-      "leafCount": 10,
+      "leafCount": 11,
       "semantics": {
         "body": "Body element with flex ratio, minimum size, padding, overflow scroll and other content area display and layout styles",
         "close": "Close button element with basic button styling",
@@ -608,7 +608,8 @@
         "mask": "Mask element with absolute positioning, z-index, background color, pointer events and other mask layer styles and interaction controls",
         "root": "Root element with fixed positioning, z-index control, pointer events, color and other basic styles and layout control for drawer container",
         "section": "Drawer container element with flex layout, width/height, overflow control, background color, pointer events and other drawer body styles",
-        "title": "Title element with flex ratio, margin, font weight, font size, line height and other title text styles"
+        "title": "Title element with flex ratio, margin, font weight, font size, line height and other title text styles",
+        "wrapper": "Wrapper element that wraps the section container, with absolute positioning, z-index, transition and other placement-dependent panel size (width / height) styles"
       },
       "sourceDemo": "docs/src/pages/components/drawer/demo/_semantic.vue",
       "variant": null
@@ -1388,7 +1389,7 @@
       "variant": null
     }
   ],
-  "generatedAt": "2026-12-09T11:30:20.447Z",
+  "generatedAt": "2026-12-19T12:15:42.806Z",
   "language": "en-US",
   "source": {
     "componentsDir": "docs/src/pages/components",
@@ -1397,7 +1398,7 @@
   "totals": {
     "components": 59,
     "entries": 66,
-    "semanticNodes": 402
+    "semanticNodes": 403
   },
   "version": 1
 }

@@ -1,6 +1,6 @@
 ---
-title: Empty
-description: Empty state placeholder.
+title: Flex
+description: A flex layout container for alignment.
 ---
 
 ## When To Use

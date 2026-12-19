@@ -207,11 +207,12 @@ This document extracts semantic DOM descriptions from component `_semantic` demo
 ### drawer
 
 - Component: `drawer`
-- Semantic nodes: 10
+- Semantic nodes: 11
 - Source demo: `docs/src/pages/components/drawer/demo/_semantic.vue`
 
 - `root`: Root element with fixed positioning, z-index control, pointer events, color and other basic styles and layout control for drawer container
 - `mask`: Mask element with absolute positioning, z-index, background color, pointer events and other mask layer styles and interaction controls
+- `wrapper`: Wrapper element that wraps the section container, with absolute positioning, z-index, transition and other placement-dependent panel size (width / height) styles
 - `section`: Drawer container element with flex layout, width/height, overflow control, background color, pointer events and other drawer body styles
 - `header`: Header element with flex layout, alignment, padding, font size, line height, bottom border and other header area styles
 - `title`: Title element with flex ratio, margin, font weight, font size, line height and other title text styles

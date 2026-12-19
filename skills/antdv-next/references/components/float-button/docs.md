@@ -39,7 +39,8 @@ Common props ref：[Common props](../../docs/vue/common-props.md)
 | --- | --- | --- | --- | --- | --- |
 | shape | Setting button shape of children | `circle` \| `square` | `circle` | - | × |
 | trigger | Which action can trigger menu open/close | `click` \| `hover` | - | - | × |
-| open | Whether the menu is visible or not, use it with trigger | boolean | - | - | × |
+| open | Whether the menu is visible or not, supports `v-model:open`, use it with `trigger` | boolean | - | - | × |
+| defaultOpen | Whether the menu is initially open, use it with `trigger` | boolean | false | - | × |
 | closeIcon | Customize close button icon | VueNode | `<CloseOutlined />` | - | ✓ |
 | placement | Customize menu animation placement | `top` \| `left` \| `right` \| `bottom` | `top` | - | × |
 
@@ -47,6 +48,7 @@ Common props ref：[Common props](../../docs/vue/common-props.md)
 | Event | Description | Type | Version |
 | --- | --- | --- | --- |
 | click | Set the handler to handle `click` event (only work in Menu mode) | (e: MouseEvent) =&gt; void | - |
+| openChange | Callback when the open state changes in uncontrolled mode, use it with `trigger` | (open: boolean) =&gt; void | - |
 
 #### Slots 
 | Slot | Description | Type | Version |
@@ -81,7 +83,7 @@ Common props ref：[Common props](../../docs/vue/common-props.md)
 | --- | --- | --- | --- |
 | default | Button content | () =&gt; any | - |
 | icon | Set the icon component of button | () =&gt; any | - |
-| tooltip | The text shown in the tooltip | (props?: TooltipProps) =&gt; any | - |
+| tooltip | The text shown in the tooltip | () =&gt; any | - |
 
 ### FloatBackTop 
 #### Props 
@@ -91,7 +93,6 @@ Common props ref：[Common props](../../docs/vue/common-props.md)
 | showProgress | Show the current scroll progress ring around the BackTop button edge | boolean | false | - |
 | target | Specifies the scrollable area dom node | () =&gt; HTMLElement | () =&gt; window | - |
 | visibilityHeight | The BackTop button will not show until the scroll height reaches this value | number | 400 | - |
-| target | Specifies where to display the linked URL | '_self' \| '_blank' \| '_parent' \| '_top' \| string | - | - |
 | badge | Attach Badge to FloatButton. `status` and other props related are not supported. | FloatButtonBadgeProps & &#123; class?: string &#125; | - | - |
 | htmlType | Set the original html `type` of `button`, see: [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/button#type) | ButtonHTMLType | `button` | - |
 | ariaLabel | - | string | - | - |

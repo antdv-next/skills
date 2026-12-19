@@ -21,6 +21,7 @@ When a given task is complicated or has a certain sequence in the series of subt
 | Navigation Steps | demo/nav.md |
 | Inline Steps | demo/inline.md |
 | Inline Style Combination | demo/inline-variant.md |
+| Custom icons in the filled variant | demo/filled-icon.md |
 | Custom semantic dom styling | demo/style-class.md |
 
 ## API
@@ -42,7 +43,7 @@ The whole of the step bar.
 | orientation | To specify the orientation of the step bar, `horizontal` or `vertical` | `horizontal` \| `vertical` | `horizontal` | - | × |
 | percent | Progress circle percentage of current step in `process` status (only works on basic Steps) | number | - | - | × |
 | progressDot | Steps with progress dot style, customize the progress dot by setting it to a function. `titlePlacement` will be `vertical` | boolean \| (iconDot, &#123; index, status, title, content &#125;) =&gt; VueNode | false | - | × |
-| responsive | Change to vertical direction when screen width smaller than `532px` | boolean | true | - | × |
+| responsive | Change to vertical orientation when the screen width is less than the `xs` breakpoint (`576px` by default) | boolean | true | - | × |
 | size | To specify the size of the step bar, `medium` and `small` are currently supported | `medium` \| `small` | `medium` | - | × |
 | status | To specify the status of current step, can be set to one of the following values: `wait` `process` `finish` `error` | `wait` \| `process` \| `finish` \| `error` | `process` | - | × |
 | styles | Customize inline style for each semantic structure inside the component. Supports object or function | StepsStylesType | - | - | ✓ |
